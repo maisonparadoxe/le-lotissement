@@ -78,6 +78,17 @@
     .suite { font-size: 11px; }
   }
 
+  .dialogue[hidden] { display: none; }
+  .invite {
+    position: absolute; transform: translate(-50%, -100%); z-index: 3;
+    font: 700 max(11px, 1.15cqw)/1 var(--etroit); letter-spacing: .1em; text-transform: uppercase;
+    padding: .7em 1em; color: var(--nuit); background: var(--papier); border: 0; cursor: pointer;
+    box-shadow: .3cqw .3cqw 0 rgba(0,0,0,.55); white-space: nowrap;
+  }
+  .invite[hidden] { display: none; }
+  .invite kbd { font: inherit; border: 1px solid currentColor; padding: .1em .4em; margin-left: .6em; }
+  .ecran canvas { cursor: pointer; }
+
   .reglages { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .seg { display: inline-flex; border: 1px solid var(--papier-2); }
   .seg button, .btn {
@@ -107,6 +118,7 @@
   <div class="jeu">
   <div class="ecran" id="ecran">
     <div class="chargement" id="chargement">Construction de la maquette…</div>
+    <button class="invite" id="invite" hidden></button>
   </div>
     <div class="dialogue" id="dialogue" role="button" tabindex="0" aria-label="Réplique suivante">
       <div class="portrait"><img id="portrait" alt=""></div>
@@ -123,13 +135,13 @@
       <button id="b-jour" aria-pressed="true">Jour · la façade</button>
       <button id="b-nuit" aria-pressed="false">Nuit · la vérité</button>
     </div>
-    <button class="btn" id="b-suite">Réplique suivante</button>
+    <button class="btn" id="b-suite">Continuer</button>
   </div>
-  <p class="aide">Bougez la souris ou le doigt sur l'image : la caméra glisse légèrement autour de la maquette.</p>
+  <p class="aide">Déplacez Alice avec les flèches (ou ZQSD), ou en cliquant ou touchant le sol. Pour parler à quelqu'un ou examiner un lieu, approchez-vous puis appuyez sur Espace, ou cliquez dessus.</p>
 
   <section class="choix" aria-label="Choix de direction artistique à valider">
     <div><h2>1 · Le lotissement en maquette</h2><p>Décors en 3D vus d'en haut, caméra inclinée, premier plan et fond flous comme une maison de poupée photographiée de près.</p></div>
-    <div><h2>2 · Des figurines de papier</h2><p>Personnages dessinés en pied, proportions adultes, contour d'encre et liseré de papier. Ils respirent, ils ne marchent pas comme des pions.</p></div>
+    <div><h2>2 · Des figurines de papier</h2><p>Personnages dessinés en pied, proportions adultes, liseré de papier découpé. Ils respirent, sautillent en marchant et se retournent comme une carte qu'on pivote.</p></div>
     <div><h2>3 · Le visage dans le portrait</h2><p>Les expressions vivent dans le grand portrait à côté du texte. Dans le décor, la silhouette suffit.</p></div>
     <div><h2>4 · Deux registres</h2><p>Le jour, la façade : couleurs franches, lumière chaude. La nuit, la vérité : encre et gris, une seule couleur garde sa vie.</p></div>
   </section>
@@ -287,6 +299,33 @@ function figurineAliceDos() {
   return decouper(c);
 }
 
+function figurineAliceFace() {
+  const [c, g] = toile(400, 1000);
+  inked(g, P('M182 186 L218 186 L218 236 L182 236 Z'), '#e2c6a4');
+  line(g, 'M191 224 Q200 228 209 224', 2.5, '#c48c80'); // cicatrice de trachéotomie
+  inked(g, P('M140 700 L182 700 L178 925 L150 925 Z'), '#1d1b1e');
+  inked(g, P('M218 700 L260 700 L250 925 L222 925 Z'), '#1d1b1e');
+  inked(g, P('M140 915 Q162 902 186 916 L186 950 L136 950 Z'), '#121012');
+  inked(g, P('M214 915 Q238 902 262 916 L264 950 L212 950 Z'), '#121012');
+  // manteau vert bouteille ouvert sur un haut sombre
+  inked(g, P('M104 240 Q200 216 296 240 L318 720 Q200 740 82 720 Z'), '#2c6a4f');
+  inked(g, P('M172 236 L228 236 L222 712 L178 712 Z'), '#1d1b1e', 5);
+  line(g, 'M150 244 L180 330 L172 520', 4); line(g, 'M250 244 L220 330 L228 520', 4);
+  inked(g, P('M104 248 Q76 400 92 560 L124 566 Q118 400 134 262 Z'), '#2c6a4f');
+  inked(g, P('M296 248 Q324 400 308 560 L276 566 Q282 400 266 262 Z'), '#2c6a4f');
+  inked(g, ellipse(108, 572, 15, 14), '#e2c6a4', 5); inked(g, ellipse(292, 572, 15, 14), '#e2c6a4', 5);
+  line(g, 'M280 250 L110 520', 6, '#5a3416');
+  inked(g, P('M52 500 L120 506 L116 590 L48 584 Z'), '#9c5a2c', 6);
+  // visage anguleux, cheveux courts ébouriffés
+  inked(g, P('M152 130 Q150 82 200 80 Q250 82 248 130 L246 168 Q238 196 200 204 Q162 196 154 168 Z'), '#e2c6a4');
+  g.fillStyle = ENCRE; g.fill(ellipse(182, 140, 4.5, 4.5)); g.fill(ellipse(218, 140, 4.5, 4.5));
+  line(g, 'M168 126 L194 124', 5); line(g, 'M206 124 L232 126', 5);
+  line(g, 'M190 176 L210 176', 3, '#8a4a40');
+  inked(g, P('M148 136 Q144 80 200 74 Q256 80 252 136 L242 112 L230 122 L218 98 L204 116 L190 94 L176 116 L164 102 Z'), '#3b2a20', 6);
+  ombrer(g, 400, 1000, 172, 112, 'rgba(10,30,20,.3)');
+  return decouper(c);
+}
+
 // ───────────────────────── Scène 3D
 const ecran = document.getElementById('ecran');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -298,7 +337,6 @@ ecran.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 300);
 const cible = new THREE.Vector3(0.8, 0.2, 0.2);
-const cibleVoulue = cible.clone();
 
 // Matières « dessin animé » : trois tons francs, et un contour d'encre par coque inversée.
 const rampe = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
@@ -323,7 +361,7 @@ function piece(geom, color, pos, opts = {}) {
 const boite = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 // sol, pelouses, allée de gravier, trottoirs
-piece(new THREE.PlaneGeometry(120, 80), 0x7aa35a, [0, 0, -10], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
+const sol = piece(new THREE.PlaneGeometry(120, 80), 0x7aa35a, [0, 0, -10], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
 piece(new THREE.PlaneGeometry(60, 3.4), 0xd9c7a2, [0, 0.01, 0.4], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
 piece(new THREE.PlaneGeometry(60, 0.5), 0xbfb6a6, [0, 0.02, -1.55], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
 piece(new THREE.PlaneGeometry(60, 0.5), 0xbfb6a6, [0, 0.02, 2.35], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
@@ -397,8 +435,9 @@ scene.add(soleil);
 
 // ───────────────────────── Figurines dans la maquette
 const figurines = {};
+function texture(canvas) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function figurine(nom, canvas, hauteur) {
-  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tex = texture(canvas);
   const geo = new THREE.PlaneGeometry(hauteur * canvas.width / canvas.height, hauteur); geo.translate(0, hauteur / 2, 0);
   const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xffffff });
   const m = new THREE.Mesh(geo, mat);
@@ -407,12 +446,14 @@ function figurine(nom, canvas, hauteur) {
   const ombre = new THREE.Mesh(new THREE.CircleGeometry(hauteur * 0.17, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
   ombre.rotation.x = -Math.PI / 2; ombre.position.y = 0.03;
   const g = new THREE.Group(); g.add(m); g.add(ombre); scene.add(g);
-  figurines[nom] = { g, m, mat, phase: Math.random() * 6 };
+  figurines[nom] = { g, m, mat, phase: Math.random() * 6, sens: 1 };
   return figurines[nom];
 }
 figurine('beatrice', figurineBeatrice(), 2.3);
 figurine('alban', figurineAlban(), 2.45);
-figurine('alice', figurineAliceDos(), 2.35);
+const alice = figurine('alice', figurineAliceDos(), 2.35);
+alice.vues = { dos: alice.mat.map, face: texture(figurineAliceFace()) };
+alice.vue = 'dos';
 
 // Premiers portraits générés par l'auteur avec Illustrious (une seule expression pour l'instant).
 const ILLUSTRIOUS = {
@@ -466,38 +507,81 @@ function taille() {
 }
 new ResizeObserver(taille).observe(ecran); taille();
 
-// ───────────────────────── Jour / nuit et dialogue
+// ───────────────────────── Jour / nuit, déplacements et dialogues
 const NOMS = { beatrice: ['Béatrice', '#7a2433'], alban: ['Alban', '#8a4524'] };
+// Où Alice peut marcher : l'allée, les trottoirs et le bas-côté avant les haies.
+const ZONE = { x0: -18.5, x1: 18.5, z0: -1.15, z1: 3.6 };
 const SCENES = {
   jour: {
-    fond: 0xbfd3df, regard: [0.9, 0.2, 0.2], place: { beatrice: [-3.5, 0.75], alice: [-1.75, 1.15], alban: [4.1, -2.0] },
-    repliques: [
+    fond: 0xbfd3df, depart: [-12, 1.2], place: { beatrice: [-3.5, 0.6], alban: [4.1, -2.0] },
+    intro: [
       { texte: 'Le portail s’ouvre sans un bruit. Les haies sont plus hautes que dans votre souvenir. Tout le reste est exactement pareil, et c’est presque pire.' },
-      { qui: 'beatrice', humeur: 'sourire', texte: 'Vous devez être Natasha Lusky ! Béatrice Vasseur, la maison juste à côté. Je vous ai apporté de la confiture d’abricots.' },
-      { texte: 'Elle vous serre la main un peu trop longtemps, et ses yeux font l’inventaire : chaussures, sac, mains, visage.' },
-      { qui: 'beatrice', humeur: 'froid', texte: 'Alors, qu’est-ce qui amène quelqu’un comme vous à Bellécourt ? Personne ne vient ici par hasard.' },
-      { qui: 'alban', humeur: 'trouble', texte: 'Excusez-moi. Vous me rappelez quelqu’un.' },
+    ],
+    lieux: [
+      { id: 'plaque', label: 'Lire la plaque', pos: [-19.6, -1.8], rayon: 1.8, lignes: [
+        { texte: '« Domaine de Bellécourt — 1987 ». Le laiton a été poli récemment. Quelqu’un tient beaucoup à ce que rien ne change ici.' },
+        { texte: 'Vous avez déjà posé la main sur cette plaque, en riant, un soir d’été. Quelqu’un vous tenait l’autre main. Le visage ne vient pas.' },
+      ] },
+      { id: 'vasseur', label: 'Regarder la maison n°11', pos: [-6.5, -1.6], lignes: [
+        { texte: 'Volets ouverts, géraniums alignés au cordeau. Sur la terrasse, deux tasses et une théière.' },
+        { texte: 'Béatrice a toujours reçu à seize heures. Vous le savez sans avoir besoin de vous en souvenir, et ça vous fait peur.' },
+      ] },
+      { id: 'beatrice', label: 'Parler à Béatrice', perso: 'beatrice', lignes: [
+        { qui: 'beatrice', humeur: 'sourire', texte: 'Vous devez être Natasha Lusky ! Béatrice Vasseur, la maison juste à côté. Je vous ai apporté de la confiture d’abricots.' },
+        { texte: 'Elle vous serre la main un peu trop longtemps, et ses yeux font l’inventaire : chaussures, sac, mains, visage.' },
+        { qui: 'beatrice', humeur: 'froid', texte: 'Alors, qu’est-ce qui amène quelqu’un comme vous à Bellécourt ? Personne ne vient ici par hasard.' },
+      ], ensuite: [
+        { qui: 'beatrice', humeur: 'sourire', texte: 'Les Delaunay donnent un dîner ce soir, Paul et Monica, au 14. Vous êtes invitée : j’ai insisté.' },
+      ] },
+      { id: 'maison', label: 'Rentrer chez vous (n°9)', pos: [1.4, -1.6], lignes: [
+        { texte: 'Le n°9. Dans l’entrée, les cartons attendent. Vous ne les ouvrez pas.' },
+      ] },
+      { id: 'alban', label: 'Parler à l’homme au taille-haie', perso: 'alban', lignes: [
+        { qui: 'alban', humeur: 'neutre', texte: 'Bonjour, madame. Vous êtes la nouvelle du 9 ?' },
+        { qui: 'alban', humeur: 'neutre', texte: 'Alban. Je m’occupe des espaces verts. Et des clés, et des fuites, et de tout ce que les autres oublient de faire.' },
+        { texte: 'Il vous regarde une seconde de trop.' },
+        { qui: 'alban', humeur: 'trouble', texte: 'Excusez-moi. Vous me rappelez quelqu’un.' },
+      ], ensuite: [
+        { qui: 'alban', humeur: 'neutre', texte: 'Bonne installation, madame.' },
+      ] },
     ],
   },
   nuit: {
-    fond: 0x0b0d14, regard: [7.6, 0.2, -0.4], place: { beatrice: [8.35, -0.95], alban: [9.15, -0.75] },
-    repliques: [
-      { texte: 'Minuit passé. Au bout du domaine, sous le dernier lampadaire, deux silhouettes se parlent à voix basse.' },
-      { texte: 'Béatrice et Alban, très proches, sa main à elle sur sa poitrine. Elle lui glisse une enveloppe.' },
-      { texte: 'Une liaison ? Une dette ? Dans ce lotissement, la frontière est mince.' },
+    fond: 0x0b0d14, depart: [-3, 1.4], place: { beatrice: [8.35, -0.95], alban: [9.15, -0.75] },
+    intro: [
+      { texte: 'Minuit passé. Au bout du domaine, sous le dernier lampadaire, deux silhouettes se parlent à voix basse. Approchez-vous sans bruit.' },
+    ],
+    lieux: [
+      { id: 'couple', label: 'Observer Béatrice et Alban', pos: [8.75, -0.85], rayon: 3.4, lignes: [
+        { texte: 'Béatrice et Alban, très proches, sa main à elle sur sa poitrine. Elle lui glisse une enveloppe.' },
+        { texte: 'Une liaison ? Une dette ? Dans ce lotissement, la frontière est mince.' },
+      ] },
+      { id: 'maison', label: 'Rentrer chez vous (n°9)', pos: [1.4, -1.6], lignes: [
+        { texte: 'Vous n’arrivez pas à dormir dans la maison du 9.' },
+      ] },
     ],
   },
 };
-let mode = 'jour', idx = 0, nuitCible = 0, nuitVal = 0;
+
+let mode = 'jour', nuitCible = 0, nuitVal = 0;
+let dialogue = null;                       // { lignes, i } pendant une conversation
+const vus = new Set();                     // lieux déjà visités (pour « ensuite »)
+const moi = { x: 0, z: 0, but: null, parlerA: null, marche: false };
+const touches = new Set();
+
+function lieux() { return SCENES[mode].lieux.map((l) => ({ ...l, pos: l.pos ?? SCENES[mode].place[l.perso], rayon: l.rayon ?? 1.9 })); }
 
 function appliquerMode(m) {
-  mode = m; idx = 0;
+  mode = m;
   const s = SCENES[m];
   for (const [nom, f] of Object.entries(figurines)) {
+    if (nom === 'alice') continue;
     const p = s.place[nom]; f.g.visible = !!p;
     if (p) f.g.position.set(p[0], 0, p[1]);
   }
-  cibleVoulue.set(...s.regard);
+  [moi.x, moi.z] = s.depart; moi.but = null; moi.parlerA = null;
+  cible.set(moi.x, 0.2, -1.6);
+  vus.clear();
   const nuit = m === 'nuit';
   nuitCible = nuit ? 1 : 0;
   scene.background = new THREE.Color(s.fond);
@@ -509,17 +593,22 @@ function appliquerMode(m) {
   for (const f of fenetres) f.mat.emissiveIntensity = nuit && f.lit ? 1.6 : 0;
   eau.emissiveIntensity = nuit ? 1.1 : 0.15; verre.emissiveIntensity = nuit ? 0.8 : 0.1; lumPiscine.intensity = nuit ? 18 : 0;
   bloom.strength = nuit ? 0.5 : 0.18;
-  // sous la lampe, les figurines prennent la lumière chaude ; ailleurs, la nuit les assombrit
   for (const f of Object.values(figurines)) f.mat.color.set(nuit ? 0xd0d0d0 : 0xffffff);
   document.getElementById('b-jour').setAttribute('aria-pressed', String(!nuit));
   document.getElementById('b-nuit').setAttribute('aria-pressed', String(nuit));
-  afficher();
+  ouvrir(s.intro);
 }
 
+// ── Dialogue
 const elDial = document.getElementById('dialogue'), elNom = document.getElementById('nom'), elTexte = document.getElementById('texte'), elPortrait = document.getElementById('portrait');
+const elInvite = document.getElementById('invite');
 let frappe = 0;
+function ouvrir(lignes) { dialogue = { lignes, i: 0 }; moi.but = null; afficher(); }
 function afficher() {
-  const r = SCENES[mode].repliques[idx];
+  clearInterval(frappe);
+  elDial.hidden = !dialogue;
+  if (!dialogue) return;
+  const r = dialogue.lignes[dialogue.i];
   elDial.classList.toggle('sans-portrait', !r.qui);
   elNom.hidden = !r.qui;
   elPortrait.hidden = !r.qui;
@@ -528,44 +617,148 @@ function afficher() {
     elPortrait.src = portraits[r.qui][r.humeur]; elPortrait.alt = `${NOMS[r.qui][0]}, expression : ${r.humeur}`;
   }
   elTexte.classList.toggle('recit', !r.qui);
-  clearInterval(frappe);
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let n = reduit ? r.texte.length : 0;
   elTexte.textContent = r.texte.slice(0, n);
   if (!reduit) frappe = setInterval(() => { n += 2; elTexte.textContent = r.texte.slice(0, n); if (n >= r.texte.length) clearInterval(frappe); }, 18);
 }
-function suivante() { idx = (idx + 1) % SCENES[mode].repliques.length; afficher(); }
-elDial.addEventListener('click', suivante);
-elDial.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); suivante(); } });
-document.getElementById('b-suite').addEventListener('click', suivante);
+function avancer() {
+  if (!dialogue) return;
+  dialogue.i++;
+  if (dialogue.i >= dialogue.lignes.length) dialogue = null;
+  afficher();
+}
+function parler(l) {
+  const deja = vus.has(l.id);
+  vus.add(l.id);
+  ouvrir(deja && l.ensuite ? l.ensuite : l.lignes);
+}
+function procheDe() {
+  let best = null, d0 = Infinity;
+  for (const l of lieux()) {
+    const d = Math.hypot(l.pos[0] - moi.x, l.pos[1] - moi.z);
+    if (d < l.rayon && d < d0) { best = l; d0 = d; }
+  }
+  return best;
+}
+
+// ── Clic ou toucher : sur un personnage, Alice va lui parler ; sur le sol, elle y marche.
+const rayon = new THREE.Raycaster(), ndc = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (dialogue) { avancer(); return; }
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  rayon.setFromCamera(ndc, camera);
+  for (const l of lieux()) {
+    const f = l.perso && figurines[l.perso];
+    if (f && f.g.visible && rayon.intersectObject(f.m).length) { allerVers(l); return; }
+  }
+  const p = rayon.intersectObject(sol)[0];
+  if (!p) return;
+  // un clic près d'un lieu (plaque, maison) vaut aussi pour l'examiner
+  const l = lieux().find((x) => !x.perso && Math.hypot(x.pos[0] - p.point.x, x.pos[1] - p.point.z) < 1.2);
+  if (l) { allerVers(l); return; }
+  moi.but = borner(p.point.x, p.point.z); moi.parlerA = null;
+});
+function allerVers(l) {
+  const dx = moi.x - l.pos[0], dz = moi.z - l.pos[1], d = Math.hypot(dx, dz) || 1;
+  moi.but = borner(l.pos[0] + (dx / d) * 1.1, l.pos[1] + (dz / d) * 1.1);
+  moi.parlerA = l;
+}
+function borner(x, z) { return { x: Math.min(ZONE.x1, Math.max(ZONE.x0, x)), z: Math.min(ZONE.z1, Math.max(ZONE.z0, z)) }; }
+elInvite.addEventListener('click', () => { const l = procheDe(); if (l && !dialogue) parler(l); });
+
+// ── Clavier : flèches ou ZQSD/WASD pour marcher, Espace ou Entrée pour parler et continuer.
+const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], q: [-1, 0], a: [-1, 0], d: [1, 0], z: [0, -1], w: [0, -1], s: [0, 1] };
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('button, input, textarea')) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (DIRS[k]) { e.preventDefault(); touches.add(k); moi.but = null; moi.parlerA = null; return; }
+  if (k === ' ' || k === 'Enter') {
+    e.preventDefault();
+    if (dialogue) avancer();
+    else { const l = procheDe(); if (l) parler(l); }
+  }
+});
+window.addEventListener('keyup', (e) => touches.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+window.addEventListener('blur', () => touches.clear());
+
+elDial.addEventListener('click', avancer);
+elDial.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); avancer(); } });
+document.getElementById('b-suite').addEventListener('click', () => { if (dialogue) avancer(); else { const l = procheDe(); if (l) parler(l); } });
 document.getElementById('b-jour').addEventListener('click', () => appliquerMode('jour'));
 document.getElementById('b-nuit').addEventListener('click', () => appliquerMode('nuit'));
-
-// légère parallaxe à la souris ou au doigt
-const vise = { x: 0, y: 0 }, cam = { x: 0, y: 0 };
-ecran.addEventListener('pointermove', (e) => {
-  const r = ecran.getBoundingClientRect();
-  vise.x = ((e.clientX - r.left) / r.width - 0.5) * 2; vise.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
-});
-ecran.addEventListener('pointerleave', () => { vise.x = vise.y = 0; });
 
 appliquerMode('jour');
 document.getElementById('chargement').remove();
 
+// ── Boucle
 const horloge = new THREE.Clock();
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VITESSE = 3.4;
+const proj = new THREE.Vector3();
+function deplacer(dt) {
+  let vx = 0, vz = 0;
+  for (const k of touches) { vx += DIRS[k][0]; vz += DIRS[k][1]; }
+  if (!vx && !vz && moi.but && !dialogue) {
+    const dx = moi.but.x - moi.x, dz = moi.but.z - moi.z, d = Math.hypot(dx, dz);
+    if (d < 0.06) {
+      moi.but = null;
+      if (moi.parlerA) { const l = moi.parlerA; moi.parlerA = null; parler(l); }
+    } else { vx = dx / d; vz = dz / d; if (d < VITESSE * dt) { vx *= d / (VITESSE * dt); vz *= d / (VITESSE * dt); } }
+  }
+  const n = Math.hypot(vx, vz);
+  moi.marche = n > 0.01 && !dialogue;
+  if (!moi.marche) return;
+  if (n > 1) { vx /= n; vz /= n; }
+  let x = moi.x + vx * VITESSE * dt, z = moi.z + vz * VITESSE * dt;
+  // on ne traverse pas les autres personnages
+  for (const [nom, f] of Object.entries(figurines)) {
+    if (nom === 'alice' || !f.g.visible) continue;
+    const dx = x - f.g.position.x, dz = z - f.g.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.7) { x = f.g.position.x + (dx / (d || 1)) * 0.7; z = f.g.position.z + (dz / (d || 1)) * 0.7; }
+  }
+  ({ x: moi.x, z: moi.z } = borner(x, z));
+  // la figurine se retourne : de dos quand elle s'éloigne, de face quand elle revient, miroir à gauche
+  const vue = Math.abs(vz) > Math.abs(vx) * 0.6 ? (vz > 0 ? 'face' : 'dos') : alice.vue;
+  const sens = Math.abs(vx) > 0.05 ? Math.sign(vx) * (vue === 'dos' ? 1 : -1) : alice.sens;
+  if (vue !== alice.vue) {
+    alice.vue = vue; alice.mat.map = alice.vues[vue]; alice.m.customDepthMaterial.map = alice.vues[vue];
+    alice.mat.needsUpdate = true; alice.m.scale.x = 0.05 * sens;
+  }
+  if (sens !== alice.sens) { alice.sens = sens; alice.m.scale.x = 0.05 * sens; }
+}
+
 function boucle() {
-  const t = horloge.getElapsedTime();
-  cam.x += (vise.x - cam.x) * 0.05; cam.y += (vise.y - cam.y) * 0.05;
-  cible.lerp(cibleVoulue, 0.04);
-  const derive = calme ? 0 : Math.sin(t * 0.15) * 0.45;
-  camera.position.set(cible.x + derive + cam.x * 1.6, 7.2 - cam.y * 0.9, cible.z + 15.5);
+  const dt = Math.min(horloge.getDelta(), 0.05);
+  const t = horloge.elapsedTime;
+  deplacer(dt);
+  alice.g.position.set(moi.x, 0, moi.z);
+  cible.x += (Math.min(12, Math.max(-12, moi.x)) - cible.x) * 0.06;
+  cible.z += (-1.6 + moi.z * 0.25 - cible.z) * 0.06;
+  const derive = calme ? 0 : Math.sin(t * 0.15) * 0.3;
+  camera.position.set(cible.x + derive, 7.2, cible.z + 15.5);
   camera.lookAt(cible);
   for (const f of Object.values(figurines)) {
-    // la figurine fait face à la caméra (sur l'axe vertical) et respire comme du papier
+    // chaque figurine fait face à la caméra (sur l'axe vertical) et respire comme du papier
     f.m.rotation.y = Math.atan2(camera.position.x - f.g.position.x, camera.position.z - f.g.position.z);
     f.m.rotation.z = calme ? 0 : Math.sin(t * 1.3 + f.phase) * 0.012;
     f.m.scale.y = calme ? 1 : 1 + Math.sin(t * 1.9 + f.phase) * 0.006;
+    f.m.position.y = 0;
+    f.m.scale.x += (f.sens - f.m.scale.x) * 0.25; // pivote comme une carte qu'on retourne
+  }
+  if (moi.marche && !calme) {
+    // la marche d'une figurine de papier : elle se balance et sautille
+    alice.m.rotation.z = Math.sin(t * 13) * 0.07;
+    alice.m.position.y = Math.abs(Math.sin(t * 13)) * 0.08;
+  }
+  // invite au-dessus du lieu le plus proche
+  const l = !dialogue && procheDe();
+  elInvite.hidden = !l;
+  if (l) {
+    proj.set(l.pos[0], 2.75, l.pos[1]).project(camera);
+    elInvite.style.left = `${(proj.x + 1) * 50}%`; elInvite.style.top = `${(1 - proj.y) * 50}%`;
+    elInvite.innerHTML = `${l.label}<kbd>Espace</kbd>`;
   }
   nuitVal += (nuitCible - nuitVal) * 0.08;
   etalonnage.uniforms.nuit.value = nuitVal;
