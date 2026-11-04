@@ -42,6 +42,14 @@ Une dominante environ aux deux tiers de la tenue (vêtement principal, foulard, 
 - **Paul** : mâchoire carrée, cheveux bruns grisonnants aux tempes, barbe de trois jours poivre et sel, yeux noisette. 45 ans.
 - **Alban** : visage creusé et marqué, cheveux et barbe gris courts, peau halée. 58 ans. Rendu rugueux de la version de nuit ; version de jour propre.
 
+## Passage en 2,5D avec Godot (orientation validée par l'auteur)
+- **Rendu « HD-2D », à la manière d'*Octopath Traveler*** : décors en 3D vus comme une maquette (caméra inclinée fixe, profondeur de champ, lumière jour/nuit, reflets de la piscine), personnages en 2D posés dans la 3D.
+- **Personnages aux proportions adultes**, pas d'allure enfantine ni de grosse tête : silhouettes élancées, plus grandes à l'écran que dans *Octopath Traveler*.
+- **Les expressions passent par le portrait du dialogue**, comme dans un visual novel : un buste en grand à côté de la boîte de texte, qui change selon l'humeur (neutre, sourire, froid, trouble). Ce sont les portraits Illustrious déjà prévus dans `assets-episode1.md`. Les personnages dans le décor n'ont donc pas besoin de visages détaillés.
+- Le téléphone-manette et le moteur d'histoire ne changent pas ; Godot remplace seulement l'écran principal.
+- Idée de mise en scène : le lotissement vu comme une maison de poupée, où le joueur regarde chez les voisins (voyeurisme, clin d'œil au générique de *Desperate Housewives*).
+- Reste à décider : le style des personnages dans le décor (pixel art ou illustration découpée).
+
 ## En discussion, pas encore validé
 ### Moteur d'affichage
 Godot comme écran principal sur PC, le téléphone restant une page web reliée par QR code. Recommandation : garder le serveur actuel comme relais (histoire, téléphone, sécurité), Godot s'y connecte et affiche la scène. Prototype d'abord sur le style actuel, avec lumière, mouvement et un viseur au flou réaliste.
