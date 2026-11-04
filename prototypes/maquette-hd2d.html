@@ -1,0 +1,638 @@
+<title>Bellécourt en maquette</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+  /* Mise en page : un écran de jeu 16:9 au centre, réglages dessous, puis les choix de direction artistique. */
+  :root {
+    --nuit: #0e0c10;          /* fond de page, encre */
+    --papier: #f1e8d8;        /* texte, papier des figurines */
+    --papier-2: #b9ae9c;      /* texte secondaire */
+    --bordeaux: #8c2a3c;      /* Béatrice, couleur d'accent */
+    --rouille: #a5582f;       /* Alban */
+    --bouteille: #2f6a50;     /* Alice */
+    --cadre: #2a2328;         /* filets et contrôles */
+    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --etroit: 'Archivo Narrow', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+    color-scheme: dark;
+  }
+  html, body { background: var(--nuit); color: var(--papier); }
+  body {
+    font-family: var(--etroit);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 40px;
+  }
+  .page { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
+  header { display: grid; gap: 4px; }
+  .kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--papier-2); margin: 0; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5vw, 52px); line-height: 1; margin: 0; text-wrap: balance; }
+
+  .jeu { position: relative; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+  .ecran {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%;
+    background: #000; overflow: hidden; border: 1px solid var(--cadre);
+  }
+  .ecran canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .chargement { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 20px; color: var(--papier-2); }
+
+  /* Boîte de dialogue façon visual novel, portrait à gauche */
+  .dialogue {
+    position: absolute; left: 3cqw; right: 3cqw; bottom: 2.6cqw;
+    display: grid; grid-template-columns: 19cqw 1fr; align-items: end; gap: 0;
+    cursor: pointer;
+  }
+  .portrait { position: relative; height: 24cqw; align-self: end; z-index: 2; }
+  .portrait img { position: absolute; bottom: -0.4cqw; left: 0; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 .4cqw 0 rgba(0,0,0,.45)); transition: opacity .2s; }
+  .boite {
+    min-height: 10.5cqw; padding: 1.6cqw 2.4cqw 1.4cqw 3.4cqw; margin-left: -2.2cqw;
+    background: rgba(14, 11, 14, .86); border: .18cqw solid var(--papier);
+    box-shadow: .5cqw .5cqw 0 rgba(0,0,0,.6);
+    display: grid; align-content: start; gap: .5cqw;
+  }
+  .dialogue.sans-portrait { grid-template-columns: 0 1fr; }
+  .dialogue.sans-portrait .boite { margin-left: 0; padding-left: 2.4cqw; }
+  .nom {
+    justify-self: start; font-family: var(--etroit); font-weight: 700; text-transform: uppercase;
+    letter-spacing: .12em; font-size: 1.35cqw; padding: .25cqw .9cqw; color: var(--papier);
+    background: var(--bordeaux); transform: translateY(-2.9cqw); margin-bottom: -2.6cqw;
+    box-shadow: .3cqw .3cqw 0 rgba(0,0,0,.6);
+  }
+  .texte { font-family: var(--serif); font-weight: 500; font-size: 2.15cqw; line-height: 1.3; margin: 0; max-width: 62ch; }
+  .texte.recit { font-style: italic; color: #e6dccb; }
+  .suite { justify-self: end; font-size: 1.1cqw; letter-spacing: .14em; text-transform: uppercase; color: var(--papier-2); }
+
+  /* Sur téléphone, la boîte de dialogue passe sous l'image pour rester lisible. */
+  @container (max-width: 640px) {
+    .dialogue { position: static; margin-top: 12px; grid-template-columns: 92px 1fr; }
+    .portrait { height: 118px; }
+    .boite { min-height: 0; padding: 14px 14px 12px 22px; margin-left: -12px; gap: 6px; }
+    .dialogue.sans-portrait .boite { padding-left: 14px; }
+    .nom { font-size: 12px; padding: 4px 8px; transform: none; margin-bottom: 0; }
+    .texte { font-size: 18px; }
+    .suite { font-size: 11px; }
+  }
+
+  .reglages { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .seg { display: inline-flex; border: 1px solid var(--papier-2); }
+  .seg button, .btn {
+    font: 700 13px/1 var(--etroit); letter-spacing: .14em; text-transform: uppercase;
+    padding: 12px 18px; background: transparent; color: var(--papier); border: 0; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--papier); color: var(--nuit); }
+  .btn { border: 1px solid var(--papier-2); }
+  button:focus-visible { outline: 2px solid var(--papier); outline-offset: 2px; }
+  .aide { color: var(--papier-2); font-size: 14px; margin: 0; }
+
+  .choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--cadre); }
+  .choix div { padding: 16px 18px 16px 0; min-width: 0; border-bottom: 1px solid var(--cadre); }
+  .choix h2 { font: 700 13px/1.2 var(--etroit); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
+  .choix p { font-family: var(--serif); font-size: 18px; line-height: 1.35; margin: 0; color: #ddd2c0; }
+  .note { font-size: 14px; color: var(--papier-2); margin: 0; max-width: 75ch; }
+  @media (max-width: 520px) { .seg button, .btn { padding: 11px 13px; } }
+  @media (prefers-reduced-motion: reduce) { .portrait img { transition: none; } }
+</style>
+
+<div class="page">
+  <header>
+    <p class="kicker">Le Lotissement · essai de direction artistique · 2,5D</p>
+    <h1>Bellécourt en maquette</h1>
+  </header>
+
+  <div class="jeu">
+  <div class="ecran" id="ecran">
+    <div class="chargement" id="chargement">Construction de la maquette…</div>
+  </div>
+    <div class="dialogue" id="dialogue" role="button" tabindex="0" aria-label="Réplique suivante">
+      <div class="portrait"><img id="portrait" alt=""></div>
+      <div class="boite">
+        <span class="nom" id="nom">Béatrice</span>
+        <p class="texte" id="texte"></p>
+        <span class="suite">Toucher pour continuer ▸</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reglages">
+    <div class="seg" role="group" aria-label="Moment de la journée">
+      <button id="b-jour" aria-pressed="true">Jour · la façade</button>
+      <button id="b-nuit" aria-pressed="false">Nuit · la vérité</button>
+    </div>
+    <button class="btn" id="b-suite">Réplique suivante</button>
+  </div>
+  <p class="aide">Bougez la souris ou le doigt sur l'image : la caméra glisse légèrement autour de la maquette.</p>
+
+  <section class="choix" aria-label="Choix de direction artistique à valider">
+    <div><h2>1 · Le lotissement en maquette</h2><p>Décors en 3D vus d'en haut, caméra inclinée, premier plan et fond flous comme une maison de poupée photographiée de près.</p></div>
+    <div><h2>2 · Des figurines de papier</h2><p>Personnages dessinés en pied, proportions adultes, contour d'encre et liseré de papier. Ils respirent, ils ne marchent pas comme des pions.</p></div>
+    <div><h2>3 · Le visage dans le portrait</h2><p>Les expressions vivent dans le grand portrait à côté du texte. Dans le décor, la silhouette suffit.</p></div>
+    <div><h2>4 · Deux registres</h2><p>Le jour, la façade : couleurs franches, lumière chaude. La nuit, la vérité : encre et gris, une seule couleur garde sa vie.</p></div>
+  </section>
+  <p class="note">Les personnages et portraits sont dessinés ici par le code, pour l'essai. Dans le jeu, ce seront vos images Illustrious, avec les mêmes couleurs : bordeaux pour Béatrice, brun rouille pour Alban, vert bouteille pour Alice.</p>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltShiftShader.js';
+import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
+
+const ENCRE = '#15100f';
+
+// ───────────────────────── Dessin des figurines (canvas 2D, style comics)
+function P(d) { return new Path2D(d); }
+function inked(ctx, path, fill, lw = 7) {
+  ctx.fillStyle = fill; ctx.fill(path);
+  ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ENCRE; ctx.stroke(path);
+}
+function ellipse(cx, cy, rx, ry) { const p = new Path2D(); p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); return p; }
+function line(ctx, d, lw = 4, col = ENCRE) { ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke(P(d)); }
+
+/** Ombre en croissant sur le bord droit (lumière venant de la gauche) + hachures, sur tout ce qui est déjà dessiné. */
+function ombrer(ctx, w, h, cx, rx, teinte, hachures = true) {
+  const zone = new Path2D();
+  zone.rect(0, 0, w, h);
+  zone.ellipse(cx, h * 0.5, rx, h * 0.75, 0, 0, Math.PI * 2);
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.clip(zone, 'evenodd');
+  ctx.fillStyle = teinte; ctx.fillRect(0, 0, w, h);
+  if (hachures) {
+    ctx.strokeStyle = 'rgba(21,16,15,.5)'; ctx.lineWidth = 2;
+    for (let y = -w; y < h + w; y += 12) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y - w * 0.6); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+/** Liseré de papier autour de la silhouette, comme une figurine découpée. */
+function decouper(src, bord = 9, papier = '#f4ecdc') {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d');
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) g.drawImage(src, Math.cos(a) * bord, Math.sin(a) * bord);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = papier; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-over';
+  g.drawImage(src, 0, 0);
+  return c;
+}
+
+function toile(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+
+function figurineBeatrice() {
+  const [c, g] = toile(400, 1000);
+  // cheveux arrière : boucles blondes jusqu'aux épaules
+  for (const [x, y, r] of [[130,120,40],[270,120,40],[120,175,36],[280,175,36],[135,220,30],[265,220,30],[200,70,52],[150,82,40],[250,82,40]]) inked(g, ellipse(x, y, r, r), '#d9b871', 6);
+  inked(g, P('M182 182 L218 182 L218 230 L182 230 Z'), '#efcfb3');
+  // jambes, chaussures
+  inked(g, P('M150 690 L182 690 L176 925 L156 925 Z'), '#e8c9ad');
+  inked(g, P('M218 690 L250 690 L244 925 L224 925 Z'), '#e8c9ad');
+  inked(g, P('M146 918 Q166 905 184 920 L186 948 L140 948 Z'), '#6e2230');
+  inked(g, P('M216 918 Q236 905 254 920 L256 948 L210 948 Z'), '#6e2230');
+  // jupe crème plissée
+  inked(g, P('M118 462 L282 462 L306 700 Q200 716 94 700 Z'), '#ece2cf');
+  for (const x of [150, 185, 215, 250]) line(g, `M${x} 480 L${x + (x - 200) * 0.25} 700`, 3);
+  // gilet bordeaux sur chemisier crème
+  inked(g, P('M112 238 Q200 214 288 238 L300 478 Q200 494 100 478 Z'), '#7a2433');
+  inked(g, P('M176 232 L224 232 L218 470 L182 470 Z'), '#f3ead9', 5);
+  line(g, 'M176 236 L200 300 L224 236', 4);
+  for (let i = 0; i < 9; i++) { const t = i / 8; inked(g, ellipse(178 + t * 44, 246 + Math.sin(t * Math.PI) * 38, 6, 6), '#fbf7ef', 3); }
+  // bras qui tiennent le pot de confiture
+  inked(g, P('M110 246 Q82 360 130 452 L168 466 L176 440 Q132 360 140 262 Z'), '#7a2433');
+  inked(g, P('M290 246 Q318 360 270 452 L232 466 L224 440 Q268 360 260 262 Z'), '#7a2433');
+  inked(g, P('M168 410 L232 410 L236 490 Q200 500 164 490 Z'), '#e79a3e', 6);
+  inked(g, P('M160 396 L240 396 L244 418 L156 418 Z'), '#f6f0e6', 5);
+  g.fillStyle = '#c53b3b';
+  for (let x = 164; x < 240; x += 16) g.fillRect(x, 399, 8, 8);
+  inked(g, P('M178 440 L222 440 L222 470 L178 470 Z'), '#fbf4e3', 4);
+  inked(g, ellipse(166, 470, 15, 13), '#efcfb3', 5); inked(g, ellipse(234, 470, 15, 13), '#efcfb3', 5);
+  // tête
+  inked(g, ellipse(200, 140, 50, 60), '#f2d3b8');
+  g.fillStyle = 'rgba(214,110,110,.35)'; g.fill(ellipse(178, 160, 11, 7)); g.fill(ellipse(222, 160, 11, 7));
+  g.fillStyle = ENCRE; g.fill(ellipse(182, 138, 4.5, 5.5)); g.fill(ellipse(218, 138, 4.5, 5.5));
+  line(g, 'M170 124 Q182 118 192 124', 3); line(g, 'M208 124 Q218 118 230 124', 3);
+  line(g, 'M188 172 Q200 180 212 172', 3.5, '#9b3b48');
+  // boucles du front
+  for (const [x, y, r] of [[160,98,22],[190,86,24],[222,88,23],[248,104,20]]) inked(g, ellipse(x, y, r, r * 0.85), '#e3c37d', 5);
+  inked(g, ellipse(150, 152, 6, 6), '#fbf7ef', 3); inked(g, ellipse(250, 152, 6, 6), '#fbf7ef', 3);
+  ombrer(g, 400, 1000, 172, 112, 'rgba(70,20,40,.3)');
+  return decouper(c);
+}
+
+function figurineAlban() {
+  const [c, g] = toile(400, 1000);
+  inked(g, P('M180 196 L220 196 L220 240 L180 240 Z'), '#b98767');
+  // pantalon, chaussures de travail
+  inked(g, P('M120 520 L280 520 L270 925 L212 925 L204 610 L196 610 L188 925 L130 925 Z'), '#3c3a35');
+  inked(g, P('M124 915 Q150 900 192 916 L194 950 L118 950 Z'), '#4a3220');
+  inked(g, P('M208 915 Q250 900 278 916 L282 950 L206 950 Z'), '#4a3220');
+  // veste de travail rouille, col velours
+  inked(g, P('M104 246 Q200 222 296 246 L310 540 L90 540 Z'), '#9a4f2a');
+  inked(g, P('M150 236 L200 300 L250 236 L268 254 L200 330 L132 254 Z'), '#6a3519', 6);
+  line(g, 'M200 330 L200 532', 4);
+  inked(g, P('M120 400 L170 400 L170 450 L120 450 Z'), '#8a4524', 5);
+  inked(g, P('M230 400 L280 400 L280 450 L230 450 Z'), '#8a4524', 5);
+  // bras + taille-haie
+  inked(g, P('M106 252 Q74 380 110 470 L146 478 L150 448 Q122 380 136 268 Z'), '#9a4f2a');
+  inked(g, P('M294 252 Q326 380 290 470 L254 478 L250 448 Q278 380 264 268 Z'), '#9a4f2a');
+  inked(g, P('M60 470 L120 456 L300 456 L300 494 L120 494 Z'), '#e0b23a', 6);
+  inked(g, P('M300 466 L388 468 L388 484 L300 486 Z'), '#9aa3a6', 5);
+  for (let x = 306; x < 386; x += 12) line(g, `M${x} 466 L${x} 486`, 2.5);
+  inked(g, ellipse(130, 476, 15, 14), '#b98767', 5); inked(g, ellipse(270, 476, 15, 14), '#b98767', 5);
+  // tête : cheveux gris courts, barbe grise
+  inked(g, ellipse(200, 150, 50, 60), '#c39272');
+  inked(g, P('M152 166 Q154 222 200 228 Q246 222 248 166 Q236 194 200 196 Q164 194 152 166 Z'), '#c7c7c1', 6);
+  inked(g, P('M150 140 Q148 86 200 84 Q252 86 250 140 Q238 108 200 108 Q162 108 150 140 Z'), '#c7c7c1', 6);
+  g.fillStyle = ENCRE; g.fill(ellipse(182, 146, 4.5, 4)); g.fill(ellipse(218, 146, 4.5, 4));
+  line(g, 'M168 134 L194 136', 4); line(g, 'M206 136 L232 134', 4);
+  line(g, 'M170 122 Q200 116 230 122', 2, '#8d6247');
+  ombrer(g, 400, 1000, 172, 112, 'rgba(60,28,10,.3)');
+  return decouper(c);
+}
+
+function figurineAliceDos() {
+  const [c, g] = toile(400, 1000);
+  inked(g, P('M182 186 L218 186 L218 236 L182 236 Z'), '#e2c6a4');
+  inked(g, P('M140 700 L182 700 L178 925 L150 925 Z'), '#1d1b1e');
+  inked(g, P('M218 700 L260 700 L250 925 L222 925 Z'), '#1d1b1e');
+  inked(g, P('M140 915 Q162 902 186 916 L186 950 L136 950 Z'), '#121012');
+  inked(g, P('M214 915 Q238 902 262 916 L264 950 L212 950 Z'), '#121012');
+  // manteau vert bouteille, couture dans le dos, ceinture
+  inked(g, P('M104 240 Q200 216 296 240 L318 720 Q200 740 82 720 Z'), '#2c6a4f');
+  line(g, 'M200 250 L200 728', 3.5);
+  inked(g, P('M98 440 L302 440 L304 470 L96 470 Z'), '#22513c', 5);
+  // bras le long du corps, sac cognac
+  inked(g, P('M104 248 Q76 400 92 560 L124 566 Q118 400 134 262 Z'), '#2c6a4f');
+  inked(g, P('M296 248 Q324 400 308 560 L276 566 Q282 400 266 262 Z'), '#2c6a4f');
+  line(g, 'M120 250 L300 520', 6, '#5a3416');
+  inked(g, P('M282 500 L350 506 L346 590 L278 584 Z'), '#9c5a2c', 6);
+  // tête de dos : cheveux courts ébouriffés brun foncé
+  inked(g, ellipse(200, 140, 50, 58), '#3b2a20');
+  inked(g, P('M150 120 L160 84 L178 102 L190 74 L204 98 L222 72 L230 100 L248 88 L250 128 Z'), '#3b2a20', 6);
+  inked(g, ellipse(150, 146, 7, 12), '#e2c6a4', 4); inked(g, ellipse(250, 146, 7, 12), '#e2c6a4', 4);
+  ombrer(g, 400, 1000, 172, 112, 'rgba(10,30,20,.3)');
+  return decouper(c);
+}
+
+// ───────────────────────── Portraits (bustes) avec expressions
+function yeux(g, cx, cy, iris, humeur, regard = 0) {
+  const lid = humeur === 'froid' ? 9 : humeur === 'sourire' ? 4 : 0;
+  inked(g, P(`M${cx - 30} ${cy} Q${cx} ${cy - 22 + lid} ${cx + 30} ${cy} Q${cx} ${cy + 16 - lid / 2} ${cx - 30} ${cy} Z`), '#fbf6ee', 4);
+  g.save(); g.clip(P(`M${cx - 30} ${cy} Q${cx} ${cy - 22 + lid} ${cx + 30} ${cy} Q${cx} ${cy + 16 - lid / 2} ${cx - 30} ${cy} Z`));
+  g.fillStyle = iris; g.fill(ellipse(cx + regard, cy - 2, 12, 12));
+  g.fillStyle = ENCRE; g.fill(ellipse(cx + regard, cy - 2, 5.5, 5.5));
+  g.fillStyle = '#fff'; g.fill(ellipse(cx + regard + 4, cy - 6, 3, 3));
+  g.restore();
+  line(g, `M${cx - 32} ${cy + 1} Q${cx} ${cy - 24 + lid} ${cx + 32} ${cy + 1}`, 6);
+}
+function sourcils(g, cx, cy, humeur, epais, gauche) {
+  const s = gauche ? -1 : 1;
+  const forme = {
+    neutre: `M${cx - 32 * s} ${cy + 2} Q${cx} ${cy - 12} ${cx + 32 * s} ${cy}`,
+    sourire: `M${cx - 32 * s} ${cy} Q${cx} ${cy - 18} ${cx + 32 * s} ${cy - 4}`,
+    froid: `M${cx - 32 * s} ${cy - 6} Q${cx} ${cy - 6} ${cx + 32 * s} ${cy + 10}`,
+    trouble: `M${cx - 32 * s} ${cy + 6} Q${cx} ${cy - 4} ${cx + 32 * s} ${cy - 16}`,
+  }[humeur];
+  line(g, forme, epais);
+}
+function bouche(g, humeur, couleur) {
+  const d = {
+    neutre: 'M236 438 Q260 444 284 438',
+    sourire: 'M228 430 Q260 462 292 430',
+    froid: 'M240 442 L282 442',
+    trouble: 'M244 446 Q260 432 276 446',
+  }[humeur];
+  if (humeur === 'sourire') inked(g, P('M228 430 Q260 462 292 430 Q260 444 228 430 Z'), '#fff6ee', 4);
+  line(g, d, 6, couleur);
+}
+
+function portraitBeatrice(humeur) {
+  const [c, g] = toile(520, 640);
+  for (const [x, y, r] of [[150,260,62],[370,260,62],[140,350,56],[380,350,56],[160,430,46],[360,430,46],[260,150,86],[180,170,66],[340,170,66]]) inked(g, ellipse(x, y, r, r), '#d9b871', 7);
+  inked(g, P('M225 470 L295 470 L300 560 L220 560 Z'), '#efcfb3');
+  inked(g, P('M40 640 Q60 540 200 520 L260 600 L320 520 Q460 540 480 640 Z'), '#7a2433');
+  inked(g, P('M200 520 L260 600 L320 520 Q300 512 260 512 Q220 512 200 520 Z'), '#f3ead9', 6);
+  for (let i = 0; i < 11; i++) { const t = i / 10; inked(g, ellipse(204 + t * 112, 526 + Math.sin(t * Math.PI) * 46, 8, 8), '#fbf7ef', 3); }
+  inked(g, ellipse(260, 330, 125, 150), '#f2d3b8');
+  g.fillStyle = 'rgba(214,110,110,.3)'; g.fill(ellipse(200, 390, 26, 15)); g.fill(ellipse(320, 390, 26, 15));
+  yeux(g, 208, 330, '#7d93a6', humeur, humeur === 'trouble' ? -8 : 0);
+  yeux(g, 312, 330, '#7d93a6', humeur, humeur === 'trouble' ? -8 : 0);
+  sourcils(g, 208, 284, humeur, 5, true); sourcils(g, 312, 284, humeur, 5, false);
+  line(g, 'M262 340 Q256 380 248 392 Q260 400 274 394', 4, '#b98a6e');
+  bouche(g, humeur, '#a3404f');
+  for (const [x, y, r] of [[170,226,44],[220,200,48],[280,198,48],[340,216,46],[376,250,36],[144,262,34]]) inked(g, ellipse(x, y, r, r * 0.86), '#e3c37d', 6);
+  inked(g, ellipse(136, 360, 12, 12), '#fbf7ef', 4); inked(g, ellipse(384, 360, 12, 12), '#fbf7ef', 4);
+  ombrer(g, 520, 640, 222, 148, 'rgba(70,20,40,.22)');
+  return c.toDataURL();
+}
+
+function portraitAlban(humeur) {
+  const [c, g] = toile(520, 640);
+  inked(g, P('M222 470 L298 470 L304 560 L216 560 Z'), '#b98767');
+  inked(g, P('M30 640 Q50 540 190 512 L260 590 L330 512 Q470 540 490 640 Z'), '#9a4f2a');
+  inked(g, P('M180 508 L260 600 L340 508 L372 530 L260 640 L148 530 Z'), '#6a3519', 6);
+  inked(g, ellipse(260, 330, 122, 150), '#c39272');
+  inked(g, P('M144 360 Q146 500 260 512 Q374 500 376 360 Q350 430 260 434 Q170 430 144 360 Z'), '#c7c7c1', 7);
+  inked(g, P('M140 300 Q136 170 260 166 Q384 170 380 300 Q356 230 260 228 Q164 230 140 300 Z'), '#c7c7c1', 7);
+  yeux(g, 208, 330, '#5b4a3a', humeur, humeur === 'trouble' ? 9 : 0);
+  yeux(g, 312, 330, '#5b4a3a', humeur, humeur === 'trouble' ? 9 : 0);
+  sourcils(g, 208, 290, humeur, 9, true); sourcils(g, 312, 290, humeur, 9, false);
+  for (const d of ['M180 254 Q260 240 340 254', 'M190 270 Q260 258 330 270', 'M164 352 l-14 8', 'M356 352 l14 8', 'M214 400 Q206 430 214 446', 'M306 400 Q314 430 306 446']) line(g, d, 3, '#8d6247');
+  line(g, 'M262 340 Q256 380 246 394 Q260 402 276 396', 4, '#8d6247');
+  bouche(g, humeur, '#5e3b2b');
+  ombrer(g, 520, 640, 222, 148, 'rgba(60,28,10,.25)');
+  return c.toDataURL();
+}
+
+// ───────────────────────── Scène 3D
+const ecran = document.getElementById('ecran');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+ecran.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 300);
+const cible = new THREE.Vector3(0.8, 0.2, 0.2);
+const cibleVoulue = cible.clone();
+
+// Matières « dessin animé » : trois tons francs, et un contour d'encre par coque inversée.
+const rampe = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+rampe.minFilter = rampe.magFilter = THREE.NearestFilter; rampe.needsUpdate = true;
+const encreMat = new THREE.MeshBasicMaterial({ color: 0x15100f, side: THREE.BackSide });
+const emissifs = [];
+function toon(color, opts = {}) { return new THREE.MeshToonMaterial({ color, gradientMap: rampe, ...opts }); }
+function piece(geom, color, pos, opts = {}) {
+  const m = new THREE.Mesh(geom, opts.mat ?? toon(color));
+  m.position.set(...pos);
+  if (opts.rot) m.rotation.set(...opts.rot);
+  if (opts.scale) m.scale.set(...opts.scale);
+  m.castShadow = opts.shadow !== false; m.receiveShadow = true;
+  if (opts.outline !== false) {
+    const o = new THREE.Mesh(geom, encreMat);
+    o.scale.setScalar(1 + (opts.trait ?? 0.04));
+    m.add(o);
+  }
+  scene.add(m);
+  return m;
+}
+const boite = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+
+// sol, pelouses, allée de gravier, trottoirs
+piece(new THREE.PlaneGeometry(120, 80), 0x7aa35a, [0, 0, -10], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
+piece(new THREE.PlaneGeometry(60, 3.4), 0xd9c7a2, [0, 0.01, 0.4], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
+piece(new THREE.PlaneGeometry(60, 0.5), 0xbfb6a6, [0, 0.02, -1.55], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
+piece(new THREE.PlaneGeometry(60, 0.5), 0xbfb6a6, [0, 0.02, 2.35], { rot: [-Math.PI / 2, 0, 0], outline: false, shadow: false });
+
+// maisons
+const fenetres = [];
+function maison({ x, z, w = 5.2, h = 3.2, d = 4.2, mur, toit, volets, toitPlat = false, allumees = [] }) {
+  piece(boite(w, h, d), mur, [x, h / 2, z]);
+  if (toitPlat) piece(boite(w + 0.3, 0.25, d + 0.3), toit, [x, h + 0.12, z]);
+  else piece(new THREE.ConeGeometry(Math.max(w, d) * 0.78, 1.9, 4), toit, [x, h + 0.95, z], { rot: [0, Math.PI / 4, 0], scale: [w / Math.max(w, d), 1, d / Math.max(w, d)], trait: 0.03 });
+  const cols = toitPlat ? [-1.4, 1.4] : [-1.5, 0, 1.5];
+  let i = 0;
+  for (const fy of [1.0, 2.35]) for (const fx of cols) {
+    const lit = allumees.includes(i++);
+    const mat = new THREE.MeshToonMaterial({ color: 0x2b3440, gradientMap: rampe, emissive: 0xffc46b, emissiveIntensity: 0 });
+    const f = piece(boite(toitPlat ? 1.6 : 0.7, 0.8, 0.08), 0, [x + fx, fy, z + d / 2 + 0.03], { mat, trait: 0.08 });
+    fenetres.push({ mat, lit });
+    if (volets) for (const s of [-1, 1]) piece(boite(0.32, 0.86, 0.06), volets, [x + fx + s * 0.55, fy, z + d / 2 + 0.05], { trait: 0.08 });
+  }
+  piece(boite(0.9, 1.6, 0.1), 0x4a3a30, [x + (toitPlat ? 0 : -2.1) + (toitPlat ? 0 : 0), 0.8, z + d / 2 + 0.04], { trait: 0.06 });
+}
+maison({ x: -7, z: -6.2, mur: 0xf2ead8, toit: 0xb5583c, volets: 0x7f9a7a, allumees: [4] });       // n°11, Béatrice
+maison({ x: 2, z: -6.2, mur: 0xd8d2c4, toit: 0xa45a44, volets: 0x8a8a86, allumees: [3] });        // n°9, Alice
+maison({ x: 11.5, z: -6.8, w: 6.4, h: 3.4, mur: 0xffffff, toit: 0xe8e8e8, toitPlat: true, allumees: [2, 3] }); // n°14, Delaunay
+maison({ x: -15.5, z: -6.4, mur: 0xefe3cf, toit: 0xb86a48, volets: 0xb98a5a, allumees: [] });
+// géraniums chez Béatrice
+for (let k = 0; k < 6; k++) piece(new THREE.SphereGeometry(0.16, 8, 6), 0xd8323f, [-8.7 + k * 0.7, 0.25, -3.9], { trait: 0.12 });
+
+// pavillon de la piscine, au fond, entre les maisons
+const eau = new THREE.MeshToonMaterial({ color: 0x2fb6b3, gradientMap: rampe, emissive: 0x2fd0cc, emissiveIntensity: 0.15 });
+piece(new THREE.PlaneGeometry(5, 2.6), 0, [-2.6, 0.03, -13.5], { mat: eau, rot: [-Math.PI / 2, 0, 0], outline: false });
+const verre = new THREE.MeshToonMaterial({ color: 0x9fe0dd, gradientMap: rampe, transparent: true, opacity: 0.55, emissive: 0x2fd0cc, emissiveIntensity: 0.1 });
+piece(boite(3.2, 2.2, 2.4), 0, [-2.6, 1.1, -16.3], { mat: verre });
+piece(boite(3.5, 0.18, 2.7), 0x2a2a2e, [-2.6, 2.3, -16.3]);
+
+// haies, tilleuls, portail
+function haie(x, z, w, h = 1.1) { piece(boite(w, h, 0.9), 0x3f6b39, [x, h / 2, z], { trait: 0.03 }); }
+haie(-9.5, -2.6, 4.5); haie(-4.4, -2.6, 2.6); haie(4.6, -2.6, 2.8); haie(9.2, -2.6, 3.6); haie(-17, -2.6, 5);
+for (const x of [-14, -6, 2, 10, 18]) haie(x, 4.6, 6.4, 1.3); // premier plan, flou
+function tilleul(x, z, s = 1) {
+  piece(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 2.2 * s, 6), 0x5a4030, [x, 1.1 * s, z]);
+  for (const [dx, dy, dz, r] of [[0, 2.9, 0, 1.15], [0.6, 2.5, 0.2, 0.85], [-0.6, 2.6, -0.1, 0.9], [0.1, 3.5, -0.2, 0.75]])
+    piece(new THREE.IcosahedronGeometry(r * s, 0), 0x58864a, [x + dx * s, dy * s, z + dz * s], { trait: 0.05 });
+}
+for (const x of [-12.5, -3.2, 6.6, 15.5]) tilleul(x, -1.95);
+tilleul(-19, -12, 1.4); tilleul(7, -13.5, 1.5); tilleul(18, -12.5, 1.3); tilleul(-10, -15, 1.6);
+piece(boite(0.8, 1.9, 0.8), 0xcfc4b0, [-20, 0.95, 0.4 - 2.2]); piece(boite(0.8, 1.9, 0.8), 0xcfc4b0, [-20, 0.95, 0.4 + 2.2]);
+piece(boite(0.5, 0.32, 0.05), 0xc9a04a, [-19.58, 1.25, -1.8], { trait: 0.1 });
+
+// lampadaires
+const lanternes = [];
+function lampadaire(x) {
+  piece(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6), 0x1c1c1f, [x, 1.7, -1.55]);
+  const mat = new THREE.MeshToonMaterial({ color: 0x3a3a3a, gradientMap: rampe, emissive: 0xffc46b, emissiveIntensity: 0 });
+  piece(boite(0.36, 0.46, 0.36), 0, [x, 3.55, -1.55], { mat, trait: 0.08 });
+  const l = new THREE.PointLight(0xffb85c, 0, 9, 1.6);
+  l.position.set(x, 3.3, -1.3); scene.add(l);
+  lanternes.push({ mat, l });
+}
+for (const x of [-9, 0.5, 8.8]) lampadaire(x);
+const lumPiscine = new THREE.PointLight(0x3fe0dc, 0, 10, 1.4); lumPiscine.position.set(-2.6, 1.2, -13.5); scene.add(lumPiscine);
+
+// lumières générales
+const ciel = new THREE.HemisphereLight(0xfff4dd, 0x6f7f55, 1.2); scene.add(ciel);
+const soleil = new THREE.DirectionalLight(0xfff0d6, 2.6);
+soleil.position.set(-14, 20, 12); soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+Object.assign(soleil.shadow.camera, { left: -26, right: 26, top: 22, bottom: -14, near: 1, far: 70 });
+soleil.shadow.bias = -0.0005;
+scene.add(soleil);
+
+// ───────────────────────── Figurines dans la maquette
+const figurines = {};
+function figurine(nom, canvas, hauteur) {
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const geo = new THREE.PlaneGeometry(hauteur * canvas.width / canvas.height, hauteur); geo.translate(0, hauteur / 2, 0);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xffffff });
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+  const ombre = new THREE.Mesh(new THREE.CircleGeometry(hauteur * 0.17, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
+  ombre.rotation.x = -Math.PI / 2; ombre.position.y = 0.03;
+  const g = new THREE.Group(); g.add(m); g.add(ombre); scene.add(g);
+  figurines[nom] = { g, m, mat, phase: Math.random() * 6 };
+  return figurines[nom];
+}
+figurine('beatrice', figurineBeatrice(), 2.3);
+figurine('alban', figurineAlban(), 2.45);
+figurine('alice', figurineAliceDos(), 2.35);
+
+const portraits = {
+  beatrice: { sourire: portraitBeatrice('sourire'), froid: portraitBeatrice('froid'), neutre: portraitBeatrice('neutre') },
+  alban: { trouble: portraitAlban('trouble'), neutre: portraitAlban('neutre') },
+};
+
+// ───────────────────────── Post-traitement : étalonnage jour/nuit, flou de maquette, grain
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), 0.25, 0.5, 0.82);
+const etalonnage = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, nuit: { value: 0 }, temps: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float nuit; uniform float temps; varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      vec3 jour = mix(vec3(l), c, 1.18) * vec3(1.04, 1.0, 0.93);
+      // nuit : encre bleutée, seuls le bordeaux et la lumière chaude gardent leur couleur
+      // le bordeaux (rouge tirant vers le magenta) reste ; la terre cuite et la rouille passent au gris
+      float rouge = smoothstep(0.02, 0.10, c.r - max(c.g, c.b) * 1.35) * step(c.g, c.b * 1.1);
+      float chaud = smoothstep(0.75, 1.2, l) * smoothstep(0.05, 0.25, c.r - c.b);
+      vec3 mono = vec3(smoothstep(0.015, 0.8, l)) * vec3(0.76, 0.84, 1.0);
+      vec3 n = mix(mono, c * vec3(1.15, 0.95, 0.9), chaud);
+      n = mix(n, c * (0.5 / max(c.r, 0.02)), clamp(rouge * 1.3, 0.0, 1.0)); // le bordeaux ressort, toujours lisible
+      vec3 col = mix(jour, n, nuit);
+      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * mix(0.55, 1.4, nuit);
+      col += (hash(vUv * 900.0 + temps) - 0.5) * mix(0.025, 0.045, nuit);
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+composer.addPass(etalonnage);
+composer.addPass(bloom); // après l'étalonnage : le halo des lampes ne salit pas la couleur gardée
+const tiltH = new ShaderPass(HorizontalTiltShiftShader); const tiltV = new ShaderPass(VerticalTiltShiftShader);
+tiltH.uniforms.r.value = tiltV.uniforms.r.value = 0.6;
+composer.addPass(tiltH); composer.addPass(tiltV);
+composer.addPass(new OutputPass());
+
+function taille() {
+  const w = ecran.clientWidth, h = ecran.clientHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  tiltH.uniforms.h.value = 2.2 / w; tiltV.uniforms.v.value = 2.2 / h;
+}
+new ResizeObserver(taille).observe(ecran); taille();
+
+// ───────────────────────── Jour / nuit et dialogue
+const NOMS = { beatrice: ['Béatrice', '#7a2433'], alban: ['Alban', '#8a4524'] };
+const SCENES = {
+  jour: {
+    fond: 0xbfd3df, regard: [0.9, 0.2, 0.2], place: { beatrice: [-3.5, 0.75], alice: [-1.75, 1.15], alban: [4.1, -2.0] },
+    repliques: [
+      { texte: 'Le portail s’ouvre sans un bruit. Les haies sont plus hautes que dans votre souvenir. Tout le reste est exactement pareil, et c’est presque pire.' },
+      { qui: 'beatrice', humeur: 'sourire', texte: 'Vous devez être Natasha Lusky ! Béatrice Vasseur, la maison juste à côté. Je vous ai apporté de la confiture d’abricots.' },
+      { texte: 'Elle vous serre la main un peu trop longtemps, et ses yeux font l’inventaire : chaussures, sac, mains, visage.' },
+      { qui: 'beatrice', humeur: 'froid', texte: 'Alors, qu’est-ce qui amène quelqu’un comme vous à Bellécourt ? Personne ne vient ici par hasard.' },
+      { qui: 'alban', humeur: 'trouble', texte: 'Excusez-moi. Vous me rappelez quelqu’un.' },
+    ],
+  },
+  nuit: {
+    fond: 0x0b0d14, regard: [7.6, 0.2, -0.4], place: { beatrice: [8.35, -0.95], alban: [9.15, -0.75] },
+    repliques: [
+      { texte: 'Minuit passé. Au bout du domaine, sous le dernier lampadaire, deux silhouettes se parlent à voix basse.' },
+      { texte: 'Béatrice et Alban, très proches, sa main à elle sur sa poitrine. Elle lui glisse une enveloppe.' },
+      { texte: 'Une liaison ? Une dette ? Dans ce lotissement, la frontière est mince.' },
+    ],
+  },
+};
+let mode = 'jour', idx = 0, nuitCible = 0, nuitVal = 0;
+
+function appliquerMode(m) {
+  mode = m; idx = 0;
+  const s = SCENES[m];
+  for (const [nom, f] of Object.entries(figurines)) {
+    const p = s.place[nom]; f.g.visible = !!p;
+    if (p) f.g.position.set(p[0], 0, p[1]);
+  }
+  cibleVoulue.set(...s.regard);
+  const nuit = m === 'nuit';
+  nuitCible = nuit ? 1 : 0;
+  scene.background = new THREE.Color(s.fond);
+  scene.fog = new THREE.Fog(s.fond, nuit ? 22 : 40, nuit ? 60 : 110);
+  ciel.intensity = nuit ? 0.12 : 1.2; ciel.color.set(nuit ? 0x7d8db8 : 0xfff4dd);
+  soleil.intensity = nuit ? 0.22 : 2.6; soleil.color.set(nuit ? 0x8fa3d6 : 0xfff0d6);
+  soleil.position.set(nuit ? 10 : -14, 20, 12);
+  for (const { mat, l } of lanternes) { mat.emissiveIntensity = nuit ? 1.3 : 0; l.intensity = nuit ? 9 : 0; }
+  for (const f of fenetres) f.mat.emissiveIntensity = nuit && f.lit ? 1.6 : 0;
+  eau.emissiveIntensity = nuit ? 1.1 : 0.15; verre.emissiveIntensity = nuit ? 0.8 : 0.1; lumPiscine.intensity = nuit ? 18 : 0;
+  bloom.strength = nuit ? 0.5 : 0.18;
+  // sous la lampe, les figurines prennent la lumière chaude ; ailleurs, la nuit les assombrit
+  for (const f of Object.values(figurines)) f.mat.color.set(nuit ? 0xd0d0d0 : 0xffffff);
+  document.getElementById('b-jour').setAttribute('aria-pressed', String(!nuit));
+  document.getElementById('b-nuit').setAttribute('aria-pressed', String(nuit));
+  afficher();
+}
+
+const elDial = document.getElementById('dialogue'), elNom = document.getElementById('nom'), elTexte = document.getElementById('texte'), elPortrait = document.getElementById('portrait');
+let frappe = 0;
+function afficher() {
+  const r = SCENES[mode].repliques[idx];
+  elDial.classList.toggle('sans-portrait', !r.qui);
+  elNom.hidden = !r.qui;
+  elPortrait.hidden = !r.qui;
+  if (r.qui) {
+    elNom.textContent = NOMS[r.qui][0]; elNom.style.background = NOMS[r.qui][1];
+    elPortrait.src = portraits[r.qui][r.humeur]; elPortrait.alt = `${NOMS[r.qui][0]}, expression : ${r.humeur}`;
+  }
+  elTexte.classList.toggle('recit', !r.qui);
+  clearInterval(frappe);
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let n = reduit ? r.texte.length : 0;
+  elTexte.textContent = r.texte.slice(0, n);
+  if (!reduit) frappe = setInterval(() => { n += 2; elTexte.textContent = r.texte.slice(0, n); if (n >= r.texte.length) clearInterval(frappe); }, 18);
+}
+function suivante() { idx = (idx + 1) % SCENES[mode].repliques.length; afficher(); }
+elDial.addEventListener('click', suivante);
+elDial.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); suivante(); } });
+document.getElementById('b-suite').addEventListener('click', suivante);
+document.getElementById('b-jour').addEventListener('click', () => appliquerMode('jour'));
+document.getElementById('b-nuit').addEventListener('click', () => appliquerMode('nuit'));
+
+// légère parallaxe à la souris ou au doigt
+const vise = { x: 0, y: 0 }, cam = { x: 0, y: 0 };
+ecran.addEventListener('pointermove', (e) => {
+  const r = ecran.getBoundingClientRect();
+  vise.x = ((e.clientX - r.left) / r.width - 0.5) * 2; vise.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+});
+ecran.addEventListener('pointerleave', () => { vise.x = vise.y = 0; });
+
+appliquerMode('jour');
+document.getElementById('chargement').remove();
+
+const horloge = new THREE.Clock();
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boucle() {
+  const t = horloge.getElapsedTime();
+  cam.x += (vise.x - cam.x) * 0.05; cam.y += (vise.y - cam.y) * 0.05;
+  cible.lerp(cibleVoulue, 0.04);
+  const derive = calme ? 0 : Math.sin(t * 0.15) * 0.45;
+  camera.position.set(cible.x + derive + cam.x * 1.6, 7.2 - cam.y * 0.9, cible.z + 15.5);
+  camera.lookAt(cible);
+  for (const f of Object.values(figurines)) {
+    // la figurine fait face à la caméra (sur l'axe vertical) et respire comme du papier
+    f.m.rotation.y = Math.atan2(camera.position.x - f.g.position.x, camera.position.z - f.g.position.z);
+    f.m.rotation.z = calme ? 0 : Math.sin(t * 1.3 + f.phase) * 0.012;
+    f.m.scale.y = calme ? 1 : 1 + Math.sin(t * 1.9 + f.phase) * 0.006;
+  }
+  nuitVal += (nuitCible - nuitVal) * 0.08;
+  etalonnage.uniforms.nuit.value = nuitVal;
+  etalonnage.uniforms.temps.value = t % 10;
+  composer.render();
+  requestAnimationFrame(boucle);
+}
+boucle();
+</script>
