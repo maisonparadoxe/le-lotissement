@@ -79,6 +79,58 @@
   }
 
   .dialogue[hidden] { display: none; }
+  .dialogue.en-choix .suite { visibility: hidden; }
+
+  /* Cartes-réponses : le même cadre que les arcanes, à la couleur d'Alice */
+  .cartes { position: absolute; z-index: 4; left: 50%; bottom: 17.2cqw; transform: translateX(-50%);
+    display: flex; gap: 1.4cqw; align-items: flex-end; }
+  .cartes[hidden] { display: none; }
+  .rep {
+    all: unset; box-sizing: border-box; cursor: pointer; position: relative;
+    width: 15.5cqw; aspect-ratio: 7 / 10; padding: 1.1cqw 1.1cqw .9cqw;
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: .5cqw; text-align: center;
+    background: #f2e9d6; color: #15100f; border-radius: .6cqw;
+    box-shadow: inset 0 0 0 .22cqw #15100f, inset 0 0 0 .55cqw #f2e9d6, inset 0 0 0 .7cqw var(--bouteille), .4cqw .6cqw 0 rgba(0,0,0,.55);
+    transform: translateY(0) rotate(var(--r)); transition: transform .35s cubic-bezier(.3, 1.4, .4, 1), filter .3s, opacity .3s;
+    animation: donne .55s cubic-bezier(.25, 1.3, .4, 1) backwards; animation-delay: var(--d);
+  }
+  @keyframes donne { from { transform: translateY(26cqw) rotate(calc(var(--r) * 4)); opacity: 0; } }
+  .rep .num { font: 700 1.35cqw/1 'Bodoni Moda', Georgia, serif; letter-spacing: .1em; padding-bottom: .5cqw; border-bottom: .12cqw solid #15100f; }
+  .rep .ton { font: 700 .95cqw/1 var(--etroit); letter-spacing: .16em; text-transform: uppercase; color: var(--bouteille); }
+  .rep .ton b { display: block; font-size: 1.6cqw; margin-bottom: .25cqw; }
+  .rep .mots { align-self: center; font: italic 500 1.45cqw/1.25 var(--serif); }
+  .rep .pied { font: 700 .8cqw/1 var(--etroit); letter-spacing: .2em; text-transform: uppercase; padding-top: .5cqw; border-top: .12cqw solid #15100f; }
+  .cartes:has(.rep.vise) .rep:not(.vise) { filter: grayscale(1) brightness(.6); opacity: .75; }
+  .rep.vise { transform: translateY(-1.8cqw) rotate(0deg) scale(1.06); z-index: 2; }
+  .rep:focus-visible { outline: .2cqw solid var(--papier); outline-offset: .4cqw; }
+  .cartes.jouee .rep { transition: transform .6s ease, opacity .5s ease; opacity: 0; transform: translateY(12cqw) rotate(var(--r)); }
+  .cartes.jouee .rep.vise { opacity: 0; transform: translateY(-10cqw) scale(1.25) rotate(-3deg); filter: none; }
+
+  /* tampon de conséquence, façon « Béatrice s'en souviendra » */
+  .tampon { position: absolute; z-index: 5; right: 3cqw; top: 3cqw; max-width: 30cqw; padding: .9cqw 1.3cqw;
+    background: #f2e9d6; color: #15100f; font: italic 500 1.5cqw/1.25 var(--serif);
+    box-shadow: inset 0 0 0 .18cqw var(--bordeaux), .35cqw .35cqw 0 rgba(0,0,0,.55); transform: rotate(1.5deg);
+    animation: tampon 3.6s ease both; }
+  .tampon[hidden] { display: none; }
+  .tampon b { display: block; font: 700 .9cqw/1 var(--etroit); letter-spacing: .18em; text-transform: uppercase; color: var(--bordeaux); margin-bottom: .4cqw; font-style: normal; }
+  @keyframes tampon { 0% { opacity: 0; transform: rotate(6deg) scale(1.3); } 10%, 85% { opacity: 1; transform: rotate(1.5deg) scale(1); } 100% { opacity: 0; } }
+
+  @container (max-width: 640px) {
+    .cartes { position: static; transform: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .rep { width: auto; aspect-ratio: auto; min-height: 130px; padding: 12px; gap: 6px; border-radius: 6px;
+      box-shadow: inset 0 0 0 2px #15100f, inset 0 0 0 5px #f2e9d6, inset 0 0 0 6px var(--bouteille), 3px 4px 0 rgba(0,0,0,.55); }
+    .rep { animation-name: donne-petit; }
+    .rep .num { font-size: 14px; padding-bottom: 5px; border-bottom-width: 1px; }
+    .rep .ton { font-size: 10px; } .rep .ton b { font-size: 14px; }
+    .rep .mots { font-size: 16px; }
+    .rep .pied { display: none; }
+    .rep { transform: rotate(calc(var(--r) * .4)); }
+    .rep.vise { transform: translateY(-4px); }
+    .cartes.jouee .rep, .cartes.jouee .rep.vise { transform: none; }
+    .tampon { font-size: 14px; max-width: 70%; padding: 8px 10px; } .tampon b { font-size: 10px; }
+  }
+  @keyframes donne-petit { from { transform: translateY(30px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rep { animation: none; transition: none; } .tampon { animation: none; } }
   .invite {
     position: absolute; transform: translate(-50%, -100%); z-index: 3;
     font: 700 max(11px, 1.15cqw)/1 var(--etroit); letter-spacing: .1em; text-transform: uppercase;
@@ -100,7 +152,7 @@
   button:focus-visible { outline: 2px solid var(--papier); outline-offset: 2px; }
   .aide { color: var(--papier-2); font-size: 14px; margin: 0; }
 
-  .choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--cadre); }
+  .choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; border-top: 1px solid var(--cadre); }
   .choix div { padding: 16px 18px 16px 0; min-width: 0; border-bottom: 1px solid var(--cadre); }
   .choix h2 { font: 700 13px/1.2 var(--etroit); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
   .choix p { font-family: var(--serif); font-size: 18px; line-height: 1.35; margin: 0; color: #ddd2c0; }
@@ -119,6 +171,7 @@
   <div class="ecran" id="ecran">
     <div class="chargement" id="chargement">Construction de la maquette…</div>
     <button class="invite" id="invite" hidden></button>
+    <div class="tampon" id="tampon" hidden></div>
   </div>
     <div class="dialogue" id="dialogue" role="button" tabindex="0" aria-label="Réplique suivante">
       <div class="portrait"><img id="portrait" alt=""></div>
@@ -128,6 +181,7 @@
         <span class="suite">Toucher pour continuer ▸</span>
       </div>
     </div>
+    <div class="cartes" id="cartes" role="group" aria-label="Vos réponses" hidden></div>
   </div>
 
   <div class="reglages">
@@ -137,13 +191,14 @@
     </div>
     <button class="btn" id="b-suite">Continuer</button>
   </div>
-  <p class="aide">Déplacez Alice avec les flèches (ou ZQSD), ou en cliquant ou touchant le sol. Pour parler à quelqu'un ou examiner un lieu, approchez-vous puis appuyez sur Espace, ou cliquez dessus.</p>
+  <p class="aide">Déplacez Alice avec les flèches (ou ZQSD), ou en cliquant ou touchant le sol. Pour parler à quelqu'un ou examiner un lieu, approchez-vous puis appuyez sur Espace, ou cliquez dessus. Quand vos réponses s'affichent en cartes : flèches ou survol pour viser, Entrée ou clic pour jouer (ou les touches 1 à 4). Essayez avec Béatrice.</p>
 
   <section class="choix" aria-label="Choix de direction artistique à valider">
     <div><h2>1 · Le lotissement en maquette</h2><p>Décors en 3D vus d'en haut, caméra inclinée, premier plan et fond flous comme une maison de poupée photographiée de près.</p></div>
     <div><h2>2 · Des figurines de papier</h2><p>Personnages dessinés en pied, proportions adultes, liseré de papier découpé. Ils respirent, sautillent en marchant et se retournent comme une carte qu'on pivote.</p></div>
     <div><h2>3 · Le visage dans le portrait</h2><p>Les expressions vivent dans le grand portrait à côté du texte. Dans le décor, la silhouette suffit.</p></div>
     <div><h2>4 · Deux registres</h2><p>Le jour, la façade : couleurs franches, lumière chaude. La nuit, la vérité : encre et gris, une seule couleur garde sa vie.</p></div>
+    <div><h2>5 · Les réponses en cartes</h2><p>Quand Alice doit répondre, ses répliques sont des cartes : celle qu'on vise s'avance, les autres pâlissent. Un tampon rappelle ce que le choix change.</p></div>
   </section>
   <p class="note">Les portraits de Béatrice et d'Alban sont vos premiers essais Illustrious, avec une seule expression pour l'instant. Les figurines dans le décor sont encore dessinées par le code ; dans le jeu, ce seront aussi vos images, avec les mêmes couleurs : bordeaux pour Béatrice, brun rouille pour Alban, vert bouteille pour Alice.</p>
 </div>
@@ -508,7 +563,7 @@ function taille() {
 new ResizeObserver(taille).observe(ecran); taille();
 
 // ───────────────────────── Jour / nuit, déplacements et dialogues
-const NOMS = { beatrice: ['Béatrice', '#7a2433'], alban: ['Alban', '#8a4524'] };
+const NOMS = { beatrice: ['Béatrice', '#7a2433'], alban: ['Alban', '#8a4524'], moi: ['Vous', '#2c6a4f'] };
 // Où Alice peut marcher : l'allée, les trottoirs et le bas-côté avant les haies.
 const ZONE = { x0: -18.5, x1: 18.5, z0: -1.15, z1: 3.6 };
 const SCENES = {
@@ -530,6 +585,24 @@ const SCENES = {
         { qui: 'beatrice', humeur: 'sourire', texte: 'Vous devez être Natasha Lusky ! Béatrice Vasseur, la maison juste à côté. Je vous ai apporté de la confiture d’abricots.' },
         { texte: 'Elle vous serre la main un peu trop longtemps, et ses yeux font l’inventaire : chaussures, sac, mains, visage.' },
         { qui: 'beatrice', humeur: 'froid', texte: 'Alors, qu’est-ce qui amène quelqu’un comme vous à Bellécourt ? Personne ne vient ici par hasard.' },
+        { qui: 'beatrice', humeur: 'froid', choix: {
+          question: 'Que dites-vous à Béatrice ?',
+          options: [
+            { ton: 'Franchise', glyphe: '◇', texte: 'J’avais besoin de calme. Je sors d’une longue convalescence.',
+              suite: [{ qui: 'beatrice', humeur: 'trouble', texte: 'Oh, je suis désolée. Vous verrez, ici, on prend soin les uns des autres. C’est même ce qu’on fait de mieux.' }],
+              trace: ['Béatrice se rapproche', 'Mais vous en avez peut-être trop dit.'] },
+            { ton: 'Esquive', glyphe: '∼', texte: 'Le loyer, surtout. Et le silence.',
+              suite: [{ qui: 'beatrice', humeur: 'neutre', texte: 'Le silence… Oui. On en a beaucoup, ici.' }],
+              trace: ['Rien de gagné', 'Rien de perdu non plus.'] },
+            { ton: 'Mensonge', glyphe: '✕', texte: 'Une mutation. Je traduis pour une entreprise de la région.',
+              suite: [{ qui: 'beatrice', humeur: 'sourire', texte: 'Comme c’est intéressant. Il faudra me dire laquelle, je connais tout le monde.' }],
+              trace: ['Un mensonge à tenir', 'Béatrice voudra le nom de l’entreprise.'] },
+            { ton: 'Retourner la question', glyphe: '↺', texte: 'Et vous, Béatrice ? Qu’est-ce qui vous retient ici ?',
+              suite: [{ qui: 'beatrice', humeur: 'froid', texte: 'Moi ? Les souvenirs, j’imagine. Et les gens qui ont besoin de moi.' }],
+              trace: ['Béatrice se méfie', 'Elle s’en souviendra.'] },
+          ],
+          apres: [{ qui: 'beatrice', humeur: 'sourire', texte: 'Enfin ! Les Delaunay donnent un dîner ce soir, Paul et Monica, au 14. Vous êtes invitée : j’ai insisté.' }],
+        } },
       ], ensuite: [
         { qui: 'beatrice', humeur: 'sourire', texte: 'Les Delaunay donnent un dîner ce soir, Paul et Monica, au 14. Vous êtes invitée : j’ai insisté.' },
       ] },
@@ -603,27 +676,74 @@ function appliquerMode(m) {
 const elDial = document.getElementById('dialogue'), elNom = document.getElementById('nom'), elTexte = document.getElementById('texte'), elPortrait = document.getElementById('portrait');
 const elInvite = document.getElementById('invite');
 let frappe = 0;
-function ouvrir(lignes) { dialogue = { lignes, i: 0 }; moi.but = null; afficher(); }
+function ouvrir(lignes) { dialogue = { lignes, i: 0 }; enChoix = null; moi.but = null; afficher(); }
 function afficher() {
   clearInterval(frappe);
   elDial.hidden = !dialogue;
+  elCartes.hidden = true;
   if (!dialogue) return;
   const r = dialogue.lignes[dialogue.i];
-  elDial.classList.toggle('sans-portrait', !r.qui);
+  const portrait = r.qui && portraits[r.qui]?.[r.humeur];
+  elDial.classList.toggle('sans-portrait', !portrait);
+  elDial.classList.toggle('en-choix', !!r.choix);
   elNom.hidden = !r.qui;
-  elPortrait.hidden = !r.qui;
-  if (r.qui) {
-    elNom.textContent = NOMS[r.qui][0]; elNom.style.background = NOMS[r.qui][1];
-    elPortrait.src = portraits[r.qui][r.humeur]; elPortrait.alt = `${NOMS[r.qui][0]}, expression : ${r.humeur}`;
-  }
-  elTexte.classList.toggle('recit', !r.qui);
+  elPortrait.hidden = !portrait;
+  if (r.qui) { elNom.textContent = NOMS[r.qui][0]; elNom.style.background = NOMS[r.qui][1]; }
+  if (portrait) { elPortrait.src = portrait; elPortrait.alt = `${NOMS[r.qui][0]}, expression : ${r.humeur}`; }
+  const texte = r.choix ? r.choix.question : r.texte;
+  elTexte.classList.toggle('recit', !r.qui || !!r.choix);
+  if (r.choix) donner(r.choix);
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let n = reduit ? r.texte.length : 0;
-  elTexte.textContent = r.texte.slice(0, n);
-  if (!reduit) frappe = setInterval(() => { n += 2; elTexte.textContent = r.texte.slice(0, n); if (n >= r.texte.length) clearInterval(frappe); }, 18);
+  let n = reduit ? texte.length : 0;
+  elTexte.textContent = texte.slice(0, n);
+  if (!reduit) frappe = setInterval(() => { n += 2; elTexte.textContent = texte.slice(0, n); if (n >= texte.length) clearInterval(frappe); }, 18);
+}
+
+// ── Les réponses en cartes : on vise (souris, flèches, chiffres), on joue (clic, Entrée)
+const elCartes = document.getElementById('cartes'), elTampon = document.getElementById('tampon');
+const ROMAINS = ['I', 'II', 'III', 'IV', 'V'];
+let enChoix = null;
+function donner(choix) {
+  enChoix = { choix, vise: -1, joue: false };
+  elCartes.classList.remove('jouee');
+  elCartes.innerHTML = '';
+  const n = choix.options.length;
+  choix.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'rep';
+    b.style.setProperty('--r', `${(i - (n - 1) / 2) * 3}deg`);
+    b.style.setProperty('--d', `${120 + i * 90}ms`);
+    b.innerHTML = `<span class="num">${ROMAINS[i]}</span><span class="ton"><b>${o.glyphe}</b>${o.ton}</span><span class="mots">« ${o.texte} »</span><span class="pied">Alice</span>`;
+    b.setAttribute('aria-label', `${o.ton} : ${o.texte}`);
+    b.addEventListener('pointerenter', () => viser(i));
+    b.addEventListener('focus', () => viser(i));
+    b.addEventListener('click', (e) => { e.stopPropagation(); viser(i); jouer(); });
+    elCartes.appendChild(b);
+  });
+  elCartes.hidden = false;
+}
+function viser(i) {
+  if (!enChoix || enChoix.joue) return;
+  const n = enChoix.choix.options.length;
+  enChoix.vise = (i + n) % n;
+  [...elCartes.children].forEach((c, k) => c.classList.toggle('vise', k === enChoix.vise));
+}
+function jouer() {
+  if (!enChoix || enChoix.joue || enChoix.vise < 0) return;
+  enChoix.joue = true;
+  const { choix, vise } = enChoix;
+  const o = choix.options[vise];
+  elCartes.classList.add('jouee');
+  setTimeout(() => {
+    enChoix = null;
+    elTampon.innerHTML = `<b>${o.trace[0]}</b>${o.trace[1]}`;
+    elTampon.hidden = false; elTampon.style.animation = 'none'; void elTampon.offsetWidth; elTampon.style.animation = '';
+    dialogue = { lignes: [{ qui: 'moi', humeur: 'neutre', texte: o.texte }, ...o.suite, ...(choix.apres ?? [])], i: 0 };
+    afficher();
+  }, 520);
 }
 function avancer() {
-  if (!dialogue) return;
+  if (!dialogue || enChoix) return;
   dialogue.i++;
   if (dialogue.i >= dialogue.lignes.length) dialogue = null;
   afficher();
@@ -673,6 +793,14 @@ const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDo
 window.addEventListener('keydown', (e) => {
   if (e.target.closest?.('button, input, textarea')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (enChoix) {
+    e.preventDefault();
+    if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'q' || k === 'a' || k === 'z' || k === 'w') viser(enChoix.vise < 0 ? 0 : enChoix.vise - 1);
+    else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'd' || k === 's') viser(enChoix.vise + 1);
+    else if (/^[1-9]$/.test(k) && +k <= enChoix.choix.options.length) { viser(+k - 1); jouer(); }
+    else if (k === ' ' || k === 'Enter') jouer();
+    return;
+  }
   if (DIRS[k]) { e.preventDefault(); touches.add(k); moi.but = null; moi.parlerA = null; return; }
   if (k === ' ' || k === 'Enter') {
     e.preventDefault();
@@ -685,7 +813,7 @@ window.addEventListener('blur', () => touches.clear());
 
 elDial.addEventListener('click', avancer);
 elDial.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); avancer(); } });
-document.getElementById('b-suite').addEventListener('click', () => { if (dialogue) avancer(); else { const l = procheDe(); if (l) parler(l); } });
+document.getElementById('b-suite').addEventListener('click', () => { if (enChoix) jouer(); else if (dialogue) avancer(); else { const l = procheDe(); if (l) parler(l); } });
 document.getElementById('b-jour').addEventListener('click', () => appliquerMode('jour'));
 document.getElementById('b-nuit').addEventListener('click', () => appliquerMode('nuit'));
 
