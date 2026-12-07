@@ -50,12 +50,27 @@ Une dominante environ aux deux tiers de la tenue (vêtement principal, foulard, 
 - Idée de mise en scène : le lotissement vu comme une maison de poupée, où le joueur regarde chez les voisins (voyeurisme, clin d'œil au générique de *Desperate Housewives*).
 - Reste à décider : le style des personnages dans le décor (pixel art ou illustration découpée).
 
+## Arcanes du tarot des personnages (validé par l'auteur)
+Chaque personnage principal correspond à un arcane majeur du tarot de Marseille. L'arcane sert dans l'interface (une carte par personnage dans le dossier, les choix présentés comme des cartes) et en promotion (« six cartes, six suspects »).
+
+| Personnage | Arcane | Pourquoi | Emblème sur la carte |
+|---|---|---|---|
+| Alice | La Mort (XIII) | L'arcane sans nom : transformation plutôt que fin. Légalement morte, elle revient avec un autre visage. | Un miroir à main fêlé |
+| Béatrice | L'Impératrice (III) | Elle règne sur le domaine ; nourricière en façade, dominatrice en vérité. | Le pot de confiture couronné, collier de perles |
+| Paul | L'Amoureux (VI) | L'homme pris entre deux femmes, incapable de choisir. | Deux verres de vin, dont un marqué de rouge à lèvres |
+| Monica | La Lune (XVIII) | Jalousie, illusions, l'eau la nuit (le bassin, la baignade de minuit). | Un croissant de lune au-dessus de l'eau du bassin |
+| Alban | L'Ermite (IX) | Le veilleur solitaire à la lanterne, qui fait ses rondes et garde un secret. | Une lanterne |
+| Lou | Le Jugement (XX) | L'appel qui réveille les morts : c'est elle qui fait revenir Alice. | Un vieux téléphone qui sonne |
+
+- **La carte de Lou reste face cachée** jusqu'à la révélation de la fin de l'épisode 4 (elle est « la ligne de l'inconnu »). Elle ne doit pas figurer en clair dans la promotion.
+- Lou est mineure : sa carte reste symbolique (un objet), jamais un portrait suggestif.
+
 ## En discussion, pas encore validé
 
 ### Interface et menu (maquette `prototypes/menu-principal.html`)
 - Inspiration : l'interface de *Gods Play Dice* (encre et papier, une seule couleur d'accent, chaque choix a un mouvement). On reprend la mécanique, pas l'imagerie.
 - Menu principal (**validé par l'auteur**) : une horloge gravée qui tourne à chaque choix ; l'option active passe dans un bandeau bordeaux en papier déchiré. Chaque option est une heure de l'histoire (Nouvelle partie = 21 juin, 23 h 47 ; Continuer = 20 h, le dîner ; Relier un téléphone = 00 h 21 ; Options = 16 h, le thé chez Béatrice ; Quitter = 22 h).
-- Idée de l'auteur à explorer ensuite : faire correspondre certains personnages principaux à des archétypes des cartes du tarot.
+- Arcanes du tarot des personnages : validés, voir plus haut.
 
 ### Moteur d'affichage
 Godot comme écran principal sur PC, le téléphone restant une page web reliée par QR code. Recommandation : garder le serveur actuel comme relais (histoire, téléphone, sécurité), Godot s'y connecte et affiche la scène. Prototype d'abord sur le style actuel, avec lumière, mouvement et un viseur au flou réaliste.
