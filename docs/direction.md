@@ -51,6 +51,12 @@ Une dominante environ aux deux tiers de la tenue (vêtement principal, foulard, 
 - Reste à décider : le style des personnages dans le décor (pixel art ou illustration découpée).
 
 ## En discussion, pas encore validé
+
+### Interface et menu (maquette `prototypes/menu-principal.html`)
+- Inspiration : l'interface de *Gods Play Dice* (encre et papier, une seule couleur d'accent, chaque choix a un mouvement). On reprend la mécanique, pas l'imagerie.
+- Menu principal : une horloge gravée qui tourne à chaque choix ; l'option active passe dans un bandeau bordeaux en papier déchiré. Chaque option est une heure de l'histoire (Nouvelle partie = 21 juin, 23 h 47 ; Continuer = 20 h, le dîner ; Relier un téléphone = 00 h 21 ; Options = 16 h, le thé chez Béatrice ; Quitter = 22 h).
+- Idée de l'auteur à explorer ensuite : faire correspondre certains personnages principaux à des archétypes des cartes du tarot.
+
 ### Moteur d'affichage
 Godot comme écran principal sur PC, le téléphone restant une page web reliée par QR code. Recommandation : garder le serveur actuel comme relais (histoire, téléphone, sécurité), Godot s'y connecte et affiche la scène. Prototype d'abord sur le style actuel, avec lumière, mouvement et un viseur au flou réaliste.
 
