@@ -2,12 +2,13 @@
 // reflet de ce que fait le téléphone (digicode, photo, QTE…).
 
 import { useEffect, useState } from 'react';
-import { availableSpots, currentNode, flirtLevel, fmt, type GameState } from '../../shared/engine.ts';
+import { availableSpots, currentNode, evalCond, flirtLevel, fmt, type GameState } from '../../shared/engine.ts';
 import type { Story } from '../../shared/types.ts';
 import { Decor } from '../common/art/Decor.tsx';
 import { Photo } from '../common/art/Photo.tsx';
 import { Portrait } from '../common/art/Portrait.tsx';
 import { EndSummary } from '../common/EndSummary.tsx';
+import { ReplyCard } from '../common/ReplyCard.tsx';
 import { ViewfinderWorld, VIEW_DEFAULT, type ViewfinderView } from '../common/ViewfinderWorld.tsx';
 
 export interface LiveFx {
@@ -18,9 +19,12 @@ export interface LiveFx {
   /** Compteur de bips du moniteur, pour faire battre l'écran. */
   pulse: number;
   mirrorWipe: number;
+  /** Carte visée sur le téléphone, et combien elle est soulevée (0 à 1). */
+  choiceAim: string | null;
+  choiceLift: number;
 }
 
-export const LIVE_DEFAULT: LiveFx = { keypadEntry: '', qteProgress: 0, navHover: null, vf: VIEW_DEFAULT, pulse: 0, mirrorWipe: 0 };
+export const LIVE_DEFAULT: LiveFx = { keypadEntry: '', qteProgress: 0, navHover: null, vf: VIEW_DEFAULT, pulse: 0, mirrorWipe: 0, choiceAim: null, choiceLift: 0 };
 
 export type TextSpeed = 'normale' | 'rapide' | 'instantanee';
 const SPEED_MS: Record<TextSpeed, number> = { normale: 22, rapide: 8, instantanee: 0 };
@@ -121,10 +125,28 @@ export function Stage({
       )}
 
       {node.type === 'choice' && (
-        <div className="dialogue prompt-box">
-          <p className="text">{fmt(node.prompt, state)}</p>
-          <p className="phone-hint">Choisissez votre réplique sur le téléphone</p>
-        </div>
+        <>
+          <div className="host-hand" aria-hidden="true">
+            {node.options
+              .filter((o) => evalCond(o.when, state))
+              .map((o, i) => {
+                const vise = live.choiceAim === o.id;
+                return (
+                  <div
+                    key={o.id}
+                    className={`reply-card ${vise ? 'vise' : live.choiceAim ? 'pale' : ''}`}
+                    style={{ '--i': i, '--lift': vise ? live.choiceLift : 0 } as React.CSSProperties}
+                  >
+                    <ReplyCard option={o} index={i} label={fmt(o.label, state)} signature={state.alias} />
+                  </div>
+                );
+              })}
+          </div>
+          <div className="dialogue prompt-box">
+            <p className="text">{fmt(node.prompt, state)}</p>
+            <p className="phone-hint">Glissez les cartes sur le téléphone, lancez-en une vers le haut pour la jouer</p>
+          </div>
+        </>
       )}
 
       {node.type === 'input' && (

@@ -1424,3 +1424,147 @@
   text-align: center;
   margin: 0;
 }
+
+/* ───────────── Cartes-réponses (communes au téléphone et à l'écran) */
+/* « .ctrl .reply-card » l'emporte sur la règle générale « .ctrl button ». */
+.reply-card,
+.ctrl .reply-card {
+  --rc-papier: #f2e9d6;
+  --rc-encre: #15100f;
+  --rc-accent: #2c6a4f; /* la couleur d'Alice */
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 8px;
+  padding: 16px 16px 12px;
+  text-align: center;
+  background: var(--rc-papier);
+  color: var(--rc-encre);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--rc-encre), inset 0 0 0 6px var(--rc-papier), inset 0 0 0 8px var(--rc-accent), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.reply-card .rc-num {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--rc-encre);
+}
+.reply-card .rc-ton {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rc-accent);
+}
+.reply-card .rc-ton b {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+.reply-card .rc-mots {
+  align-self: center;
+  font-family: var(--serif, 'Cormorant Garamond', Georgia, serif);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.reply-card .rc-pied {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--rc-encre);
+}
+
+/* ───────────── Main de cartes sur le téléphone */
+.mode-dialogue {
+  background: radial-gradient(ellipse at 50% 40%, #2a2226, var(--encre) 70%);
+}
+.m-hand {
+  height: 100%;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.m-hand .prompt {
+  margin: 0;
+  text-align: center;
+}
+.hand {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+  touch-action: none;
+  overflow: hidden;
+}
+.hand .reply-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(64vw, 270px);
+  aspect-ratio: 7 / 10;
+  cursor: pointer;
+  transform: translate(-50%, -50%) translateX(calc(var(--k) * 62% + var(--dx))) translateY(calc(var(--lift) * -1))
+    rotate(calc(var(--k) * 7deg)) scale(0.84);
+  filter: grayscale(1) brightness(0.62);
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.4, 1), filter 0.3s, opacity 0.3s;
+  animation: hand-in 0.5s cubic-bezier(0.25, 1.3, 0.4, 1) backwards;
+}
+.hand .reply-card.vise {
+  transform: translate(-50%, -50%) translateX(var(--dx)) translateY(calc(var(--lift) * -1)) rotate(0deg) scale(1);
+  filter: none;
+}
+.hand .reply-card.drag {
+  transition: filter 0.3s;
+}
+.hand .reply-card.loin {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes hand-in {
+  from {
+    opacity: 0;
+    translate: 0 40vh;
+  }
+}
+.m-hand.played .reply-card.vise {
+  transform: translate(-50%, -50%) translateY(-90vh) rotate(-8deg) scale(1.05);
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.m-hand.played .reply-card:not(.vise) {
+  opacity: 0;
+}
+.hand-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.hand-dots i {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid var(--ivoire);
+  opacity: 0.5;
+}
+.hand-dots i.on {
+  background: var(--ivoire);
+  opacity: 1;
+}
+.hand-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #b9ae9c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand .reply-card {
+    animation: none;
+    transition: none;
+  }
+}

@@ -105,6 +105,10 @@ function App() {
             ? { ...l, navHover: fx.spot }
             : fx.kind === 'viewfinder'
               ? { ...l, vf: { x: fx.x, y: fx.y, zoom: fx.zoom, focus: fx.focus } }
+              : fx.kind === 'choice-aim'
+                ? { ...l, choiceAim: typeof fx.option === 'string' ? fx.option : null, choiceLift: 0 }
+                : fx.kind === 'choice-lift'
+                  ? { ...l, choiceLift: Math.min(1, Math.max(0, Number(fx.value) || 0)) }
               : fx.kind === 'pulse'
                 ? { ...l, pulse: l.pulse + 1 }
                 : fx.kind === 'mirror-wipe'

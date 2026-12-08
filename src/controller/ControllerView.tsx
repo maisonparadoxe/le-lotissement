@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   availableSpots,
   currentNode,
+  evalCond,
   FLIRT_DELTA,
   FLIRT_HIGH,
   fmt,
@@ -15,20 +16,13 @@ import {
   type PhoneMode,
 } from '../../shared/engine.ts';
 import type { Fx } from '../../shared/protocol.ts';
-import type { FlirtNode, FlirtTone, HeartbeatNode, MirrorNode, Story, Tone, ViewfinderNode } from '../../shared/types.ts';
+import type { ChoiceNode, FlirtNode, FlirtTone, HeartbeatNode, MirrorNode, Story, ViewfinderNode } from '../../shared/types.ts';
 import { focusColor, ViewfinderWorld, VIEW_DEFAULT, type ViewfinderView } from '../common/ViewfinderWorld.tsx';
 import { Photo } from '../common/art/Photo.tsx';
 import { PortraitArt } from '../common/art/Portrait.tsx';
 import { cue, setMuted } from '../common/feedback.ts';
 import { EndSummary } from '../common/EndSummary.tsx';
-
-export const TONE_LABEL: Record<Tone, string> = {
-  franchise: 'Franchise',
-  esquive: 'Esquive',
-  mensonge: 'Mensonge',
-  retourner: 'Retourner la question',
-  action: 'Agir',
-};
+import { ReplyCard } from '../common/ReplyCard.tsx';
 
 const MODE_ICON: Record<PhoneMode, string> = {
   attente: '◌',
@@ -159,20 +153,7 @@ function ModeView({
     }
 
     case 'dialogue':
-      if (node.type !== 'choice') return null;
-      return (
-        <div className="m-dialogue">
-          <p className="prompt">{fmt(node.prompt, state)}</p>
-          <div className="options">
-            {node.options.map((o) => (
-              <button key={o.id} className={`option tone-${o.tone ?? 'franchise'}`} onClick={() => tap({ type: 'choose', option: o.id })}>
-                {o.tone && <span className="tone">{TONE_LABEL[o.tone]}</span>}
-                <span className="label">{fmt(o.label, state)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      );
+      return node.type === 'choice' ? <ChoiceHand key={node.id} node={node} state={state} send={send} sendFx={sendFx} /> : null;
 
     case 'navigation':
       return node.type === 'explore' ? <Navigation node={node} state={state} tap={tap} sendFx={sendFx} /> : null;
@@ -613,6 +594,105 @@ function Viewfinder({ node, send, sendFx }: { node: ViewfinderNode; send: (i: In
       <button className="vf-shutter" onClick={() => fire()} aria-label="Déclencher" />
       <button className="vf-lower" onClick={() => fire('rate')}>
         Baisser le téléphone
+      </button>
+    </div>
+  );
+}
+
+// ───────────────────────────── Main de cartes (choix de répliques)
+// Glisser à gauche ou à droite pour viser une carte, la lancer vers le haut pour la jouer.
+const LIFT_PLAY = 110; // px vers le haut pour jouer
+const SWIPE_AIM = 45; // px de côté pour changer de carte
+
+function ChoiceHand({ node, state, send, sendFx }: { node: ChoiceNode; state: GameState; send: (i: Input) => void; sendFx: (fx: Fx) => void }) {
+  const options = node.options.filter((o) => evalCond(o.when, state));
+  const [aim, setAim] = useState(0);
+  const [drag, setDrag] = useState({ dx: 0, dy: 0 });
+  const [played, setPlayed] = useState(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const lastFx = useRef(0);
+
+  useEffect(() => {
+    sendFx({ kind: 'choice-aim', option: options[aim]?.id ?? null });
+  }, [aim, options.length, sendFx]);
+
+  const viser = (i: number) => {
+    if (played) return;
+    const n = Math.max(0, Math.min(options.length - 1, i));
+    if (n !== aim) cue('tap');
+    setAim(n);
+  };
+  const jouer = () => {
+    if (played || !options[aim]) return;
+    setPlayed(true);
+    cue('succes');
+    sendFx({ kind: 'choice-lift', value: 1 });
+    const id = options[aim].id;
+    setTimeout(() => send({ type: 'choose', option: id }), 420);
+  };
+
+  const onDown = (e: React.PointerEvent) => {
+    if (played) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    start.current = { x: e.clientX, y: e.clientY };
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (!start.current) return;
+    const dx = e.clientX - start.current.x;
+    const dy = e.clientY - start.current.y;
+    setDrag({ dx, dy });
+    const t = performance.now();
+    if (t - lastFx.current > 80) {
+      lastFx.current = t;
+      sendFx({ kind: 'choice-lift', value: Math.max(0, Math.min(1, -dy / LIFT_PLAY)) });
+    }
+  };
+  const onUp = () => {
+    if (!start.current) return;
+    const { dx, dy } = drag;
+    start.current = null;
+    setDrag({ dx: 0, dy: 0 });
+    if (-dy > LIFT_PLAY && Math.abs(dx) < Math.abs(dy)) return jouer();
+    sendFx({ kind: 'choice-lift', value: 0 });
+    if (Math.abs(dx) > SWIPE_AIM && Math.abs(dx) > Math.abs(dy)) viser(aim + (dx < 0 ? 1 : -1));
+  };
+
+  const lift = Math.max(0, -drag.dy);
+  const glisse = Math.abs(drag.dx) > Math.abs(drag.dy) ? drag.dx : 0;
+  return (
+    <div className={`m-hand ${played ? 'played' : ''}`}>
+      <p className="prompt">{fmt(node.prompt, state)}</p>
+      <div className="hand" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        {options.map((o, i) => {
+          const k = i - aim;
+          const style = {
+            '--k': k,
+            '--dx': `${glisse}px`,
+            '--lift': `${k === 0 ? lift : 0}px`,
+            zIndex: 10 - Math.abs(k),
+          } as React.CSSProperties;
+          return (
+            <button
+              key={o.id}
+              className={`reply-card ${k === 0 ? 'vise' : ''} ${Math.abs(k) > 1 ? 'loin' : ''} ${start.current ? 'drag' : ''}`}
+              style={style}
+              aria-label={`${o.tone ? o.tone + ' : ' : ''}${fmt(o.label, state)}`}
+              aria-current={k === 0}
+              onClick={() => (k === 0 ? undefined : viser(i))}
+            >
+              <ReplyCard option={o} index={i} label={fmt(o.label, state)} signature={state.alias} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="hand-dots" aria-hidden="true">
+        {options.map((o, i) => (
+          <i key={o.id} className={i === aim ? 'on' : ''} />
+        ))}
+      </div>
+      <p className="hand-hint">Glissez pour choisir · lancez la carte vers le haut pour la jouer</p>
+      <button className="big-btn hand-play" onClick={jouer} disabled={played}>
+        Jouer cette carte
       </button>
     </div>
   );
