@@ -21,3 +21,4 @@
 ## Projet
 - Script de l'épisode : `shared/story/episode1.ts` (données séparées de l'interface).
 - Vérifications avant de pousser : `npm run typecheck` et `npm test`.
+- Après chaque étape terminée et vérifiée, pousser sur la branche de travail **et sur `main`** (consigne de l'auteur, sauf instruction contraire). `main` doit toujours être la version jouable.
