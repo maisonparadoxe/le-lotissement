@@ -72,8 +72,8 @@ Chaque personnage principal correspond à un arcane majeur du tarot de Marseille
 - Menu principal (**validé par l'auteur**) : une horloge gravée qui tourne à chaque choix ; l'option active passe dans un bandeau bordeaux en papier déchiré. Chaque option est une heure de l'histoire (Nouvelle partie = 21 juin, 23 h 47 ; Continuer = 20 h, le dîner ; Relier un téléphone = 00 h 21 ; Options = 16 h, le thé chez Béatrice ; Quitter = 22 h).
 - Arcanes du tarot des personnages : validés, voir plus haut.
 
-### Moteur d'affichage
-Godot comme écran principal sur PC, le téléphone restant une page web reliée par QR code. Recommandation : garder le serveur actuel comme relais (histoire, téléphone, sécurité), Godot s'y connecte et affiche la scène. Prototype d'abord sur le style actuel, avec lumière, mouvement et un viseur au flou réaliste.
+### Moteur d'affichage (décidé par l'auteur)
+**On reste dans le navigateur ; Godot est abandonné pour l'instant.** Rien à installer pour le public (une page, un QR code), tout l'existant est réutilisé (serveur, téléphone, histoire, sécurité), et la 2,5D tourne déjà dans le navigateur (maquette `prototypes/maquette-hd2d.html`, Three.js). Ordre de travail retenu : 1) le menu en horloge dans le jeu ; 2) la scène 1 en 2,5D dans le jeu ; 3) la première scène de l'épisode 2.
 
 ### Style graphique
 Références citées par l'auteur : *Desperate Housewives*, romans noirs, *Spider-Noir*, *Hellblazer* (John Constantine), *Beck* (manga), *The Walking Dead* (comics), comics *Batman*, et un attrait pour un côté telenovela érotique. (*Silver Pines* : à préciser.)

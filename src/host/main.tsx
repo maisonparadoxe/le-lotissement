@@ -4,11 +4,12 @@ import QRCode from 'qrcode';
 import { phoneMode, PHONE_MODE_LABEL, type GameState, type Input, type PhoneMode } from '../../shared/engine.ts';
 import type { ControllerStatus, Fx, ServerMsg } from '../../shared/protocol.ts';
 import { episode1 } from '../../shared/story/episode1.ts';
-import { Decor } from '../common/art/Decor.tsx';
 import { unlockAudio } from '../common/feedback.ts';
 import { storage, useLink, type Link } from '../common/net.ts';
 import { ControllerView } from '../controller/ControllerView.tsx';
+import { ClockMenu } from './ClockMenu.tsx';
 import { LIVE_DEFAULT, Stage, type LiveFx, type TextSpeed } from './Stage.tsx';
+import '../styles/menu.css';
 import '../styles/host.css';
 import '../styles/controller.css';
 
@@ -83,7 +84,6 @@ function App() {
   const [offset, setOffset] = useState(0);
   const [solo, setSolo] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [screen, setScreen] = useState<'menu' | 'pairing' | 'options'>('menu');
   const [textSpeed, setTextSpeed] = useState<TextSpeed>(() => {
     const v = storage.get('lotissement.vitesse');
     return v === 'rapide' || v === 'instantanee' ? v : 'normale';
@@ -194,75 +194,98 @@ function App() {
         {state && state.started ? (
           <Stage story={story} state={state} live={live} serverOffset={offset} textSpeed={textSpeed} />
         ) : (
-          <div className="stage lobby">
-            <div className="decor-layer blurred">
-              <Decor decor="allee" time="nuit" />
-            </div>
-            <div className="lobby-content">
-              <p className="kicker">Série dramatique interactive · Épisode 1</p>
-              <h1 className="brand-title">Le Lotissement</h1>
-              <p className="tagline">
-                Un quartier tranquille. Une femme qu’on croyait morte.
-                <br />
-                Dix ans de silence. Une identité empruntée.
-              </p>
-              {screen === 'menu' && (
-                <nav className="main-menu" aria-label="Menu principal">
-                  <button className="menu-item primary" autoFocus onClick={() => setScreen('pairing')}>
-                    Nouvelle partie
-                  </button>
-                  <button className="menu-item" onClick={() => setScreen('options')}>
-                    Options
-                  </button>
-                  {!solo && ctrl === 'connectee' && <p className="menu-status">● Téléphone connecté</p>}
-                  {solo && <p className="menu-status muted">Mode sans téléphone</p>}
-                </nav>
-              )}
-
-              {screen === 'pairing' && (
-                <>
-                  {session && ctrl !== 'connectee' && !solo && <PairingPanel session={session} status={ctrl} />}
-                  {ctrl === 'connectee' && !solo && (
-                    <div className="lobby-ready">
-                      <p className="ok">● Téléphone connecté</p>
-                      <p>Appuyez sur « Commencer » sur votre téléphone.</p>
-                    </div>
-                  )}
-                  {solo && (
-                    <div className="lobby-ready">
-                      <p>Utilisez la manette, à droite de l’écran, puis « Commencer ».</p>
-                    </div>
-                  )}
-                  <div className="lobby-actions">
+          <ClockMenu
+            initial="nouvelle"
+            status={
+              solo ? (
+                <span>Mode sans téléphone</span>
+              ) : ctrl === 'connectee' ? (
+                <span className="ok">● Téléphone relié</span>
+              ) : net !== 'connecte' ? (
+                <span>Connexion au serveur…</span>
+              ) : (
+                <span>Aucun téléphone relié</span>
+              )
+            }
+            items={[
+              {
+                id: 'telephone',
+                label: 'Relier un téléphone',
+                h: 0,
+                m: 21,
+                heure: '00 h 21',
+                phrase: 'Sous le dernier lampadaire, quelqu’un photographie. Votre téléphone devient la manette.',
+                panneau: (
+                  <>
+                    <h2>Relier un téléphone</h2>
+                    <p className="cm-sous">Il deviendra votre manette, puis le téléphone de l’héroïne, un digicode, un viseur…</p>
+                    {ctrl === 'connectee' && !solo ? (
+                      <p>● Téléphone relié. Choisissez « Nouvelle partie », ou appuyez sur « Commencer » sur le téléphone.</p>
+                    ) : solo ? (
+                      <p>Mode sans téléphone : la manette s’affiche à droite de l’écran.</p>
+                    ) : (
+                      session && <PairingPanel session={session} status={ctrl} />
+                    )}
                     <button className="ghost-btn" onClick={() => setSolo((v) => !v)}>
                       {solo ? 'Utiliser un téléphone' : 'Jouer sans téléphone'}
                     </button>
-                    <button className="ghost-btn" onClick={() => setScreen('menu')}>
-                      Retour
+                  </>
+                ),
+              },
+              {
+                id: 'options',
+                label: 'Options',
+                h: 16,
+                m: 0,
+                heure: '16 h 00',
+                phrase: 'Béatrice a toujours reçu à seize heures. Réglez le texte et le temps.',
+                panneau: (
+                  <>
+                    <h2>Options</h2>
+                    <p className="cm-sous">Seize heures, le thé chez Béatrice. On s’installe à son aise.</p>
+                    {state && (
+                      <label className="toggle">
+                        <input type="checkbox" checked={state.settings.extendedTime} onChange={(e) => send({ type: 'settings', extendedTime: e.target.checked })} />
+                        <span className="toggle-track" />
+                        <span>Temps élargi pour les actions</span>
+                      </label>
+                    )}
+                    <TextSpeedChoice value={textSpeed} onChange={chooseSpeed} />
+                  </>
+                ),
+              },
+              {
+                id: 'nouvelle',
+                label: 'Nouvelle partie',
+                h: 23,
+                m: 47,
+                heure: '21 juin · 23 h 47',
+                phrase: 'Dix ans plus tard, elle revient à Bellécourt. Personne ne la reconnaît. Pas encore.',
+                // Sans manette, on propose d'abord de relier un téléphone (ou de jouer sans).
+                action: () => {
+                  if (!solo && ctrl !== 'connectee') return false;
+                  send({ type: 'start' });
+                  return true;
+                },
+                panneau: (
+                  <>
+                    <h2>Avant de commencer</h2>
+                    <p className="cm-sous">Le jeu se joue avec votre téléphone comme manette.</p>
+                    {session && !solo && ctrl !== 'connectee' && <PairingPanel session={session} status={ctrl} />}
+                    <button
+                      className="ghost-btn"
+                      onClick={() => {
+                        setSolo(true);
+                        send({ type: 'start' });
+                      }}
+                    >
+                      Jouer sans téléphone
                     </button>
-                  </div>
-                </>
-              )}
-
-              {screen === 'options' && (
-                <div className="options-panel">
-                  <h2>Options</h2>
-                  {state && (
-                    <label className="toggle light">
-                      <input type="checkbox" checked={state.settings.extendedTime} onChange={(e) => send({ type: 'settings', extendedTime: e.target.checked })} />
-                      <span className="toggle-track" />
-                      <span>Temps élargi pour les actions</span>
-                    </label>
-                  )}
-                  <TextSpeedChoice value={textSpeed} onChange={chooseSpeed} />
-                  <button className="ghost-btn" onClick={() => setScreen('menu')}>
-                    Retour
-                  </button>
-                </div>
-              )}
-              {net !== 'connecte' && <p className="small warn">Connexion au serveur…</p>}
-            </div>
-          </div>
+                  </>
+                ),
+              },
+            ]}
+          />
         )}
 
         {state?.started && (
@@ -326,7 +349,6 @@ function App() {
                 if (confirm('Revenir au menu principal ? La partie en cours sera perdue.')) {
                   send({ type: 'menu' });
                   setMenu(false);
-                  setScreen('menu');
                 }
               }}
             >
