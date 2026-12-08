@@ -2,13 +2,15 @@
 // reflet de ce que fait le téléphone (digicode, photo, QTE…).
 
 import { useEffect, useState } from 'react';
-import { availableSpots, currentNode, evalCond, flirtLevel, fmt, type GameState } from '../../shared/engine.ts';
-import type { Story } from '../../shared/types.ts';
+import { availableSpots, currentNode, evalCond, flirtLevel, fmt, type GameState, type Input } from '../../shared/engine.ts';
+import type { CharId, Story } from '../../shared/types.ts';
 import { Decor } from '../common/art/Decor.tsx';
 import { Photo } from '../common/art/Photo.tsx';
 import { Portrait } from '../common/art/Portrait.tsx';
 import { EndSummary } from '../common/EndSummary.tsx';
 import { ReplyCard } from '../common/ReplyCard.tsx';
+import { Allee3D } from './world/Allee3D.tsx';
+import type { WorldActor } from './world/AlleeWorld.ts';
 import { ViewfinderWorld, VIEW_DEFAULT, type ViewfinderView } from '../common/ViewfinderWorld.tsx';
 
 export interface LiveFx {
@@ -22,9 +24,36 @@ export interface LiveFx {
   /** Carte visée sur le téléphone, et combien elle est soulevée (0 à 1). */
   choiceAim: string | null;
   choiceLift: number;
+  /** Manette du téléphone : direction tenue, et dernier lieu demandé dans « Lieux ». */
+  pad: { x: number; z: number };
+  aller: { spot: string; n: number } | null;
 }
 
-export const LIVE_DEFAULT: LiveFx = { keypadEntry: '', qteProgress: 0, navHover: null, vf: VIEW_DEFAULT, pulse: 0, mirrorWipe: 0, choiceAim: null, choiceLift: 0 };
+export const LIVE_DEFAULT: LiveFx = { keypadEntry: '', qteProgress: 0, navHover: null, vf: VIEW_DEFAULT, pulse: 0, mirrorWipe: 0, choiceAim: null, choiceLift: 0, pad: { x: 0, z: 0 }, aller: null };
+
+// ── L'allée en 2,5D : où se trouvent les lieux et les personnages dans le monde
+const LIEUX_ALLEE: Record<string, [number, number]> = {
+  plaque: [-19.6, -1.8],
+  vasseur: [-6.5, -1.6],
+  jardinier: [4.1, -2.0],
+  maison: [1.4, -1.6],
+};
+const PLACES: Partial<Record<CharId, [number, number]>> = { alban: [4.1, -2.0] };
+
+function acteursAllee(nodeId: string, cast: { id: CharId }[]): WorldActor[] {
+  // la nuit de la fenêtre : Béatrice et Alban sous le dernier lampadaire
+  if (nodeId.startsWith('s3w') && !nodeId.startsWith('s3w.paul'))
+    return [
+      { id: 'beatrice', x: 8.35, z: -0.95 },
+      { id: 'alban', x: 9.15, z: -0.75 },
+    ];
+  if (!nodeId.startsWith('s1')) return [];
+  const ids = new Set<CharId>(['alban', ...cast.map((c) => c.id)]);
+  return [...ids].map((id) => {
+    const p = PLACES[id];
+    return p ? { id, x: p[0], z: p[1] } : { id };
+  });
+}
 
 export type TextSpeed = 'normale' | 'rapide' | 'instantanee';
 const SPEED_MS: Record<TextSpeed, number> = { normale: 22, rapide: 8, instantanee: 0 };
@@ -56,17 +85,22 @@ export function Stage({
   live,
   serverOffset,
   textSpeed = 'normale',
+  send,
 }: {
   story: Story;
   state: GameState;
   live: LiveFx;
   serverOffset: number;
   textSpeed?: TextSpeed;
+  send?: (i: Input) => void;
 }) {
   const node = currentNode(story, state);
   const { stage } = node;
   const speaker = node.type === 'line' ? node.speaker : undefined;
   const photo = state.phone.photo ?? stage.photo;
+  // L'allée des Tilleuls est en 2,5D ; les autres décors restent dessinés.
+  const monde3d = stage.decor === 'allee' && node.type !== 'viewfinder';
+  const speakerChar = speaker && speaker !== 'heroine' ? speaker : undefined;
   // Réveil : l'image sort du noir et du flou à chaque battement juste.
   const wake = node.type === 'heartbeat' ? (state.heart?.hits ?? 0) / node.beats : null;
   const decorStyle =
@@ -74,11 +108,38 @@ export function Stage({
 
   return (
     <div className={`stage time-${stage.time}`}>
-      <div className="decor-layer" key={`${stage.decor}-${stage.time}`} style={decorStyle}>
-        <Decor decor={stage.decor} time={stage.time} />
+      <div className="decor-layer" key={monde3d ? 'allee-3d' : `${stage.decor}-${stage.time}`} style={decorStyle}>
+        {monde3d ? (
+          <Allee3D
+            moment={stage.time === 'jour' ? 'jour' : stage.time === 'soir' ? 'soir' : 'nuit'}
+            aliceVisible={state.nodeId.startsWith('s1')}
+            acteurs={acteursAllee(state.nodeId, stage.cast)}
+            spots={
+              node.type === 'explore'
+                ? availableSpots(node, state).map((sp) => {
+                    const [x, z] = LIEUX_ALLEE[sp.id] ?? [(sp.at[0] / 100) * 36 - 18, -1.6];
+                    return { id: sp.id, label: sp.label, x, z };
+                  })
+                : []
+            }
+            regard={state.nodeId.startsWith('s3w') ? [7.6, -0.6] : [2, -1.6]}
+            pad={live.pad}
+            aller={live.aller}
+            onNear={(spot) => send?.({ type: 'nav-near', spot })}
+            onArrive={(spot) => send?.({ type: 'nav-select', spot })}
+          />
+        ) : (
+          <Decor decor={stage.decor} time={stage.time} />
+        )}
       </div>
 
-      <div className="cast">
+      {monde3d && speakerChar && stage.cast.some((c) => c.id === speakerChar) && (
+        <div className="speaker-card" key={speakerChar}>
+          <Portrait id={speakerChar} mood={stage.cast.find((c) => c.id === speakerChar)?.mood} />
+        </div>
+      )}
+
+      <div className="cast" hidden={monde3d}>
         {stage.cast.map((c) => (
           <div
             key={c.id}
@@ -89,7 +150,13 @@ export function Stage({
         ))}
       </div>
 
-      {node.type === 'explore' && (
+      {node.type === 'explore' && monde3d && (
+        <div className="explore-banner">
+          <span>Explorer</span> {node.prompt}
+        </div>
+      )}
+
+      {node.type === 'explore' && !monde3d && (
         <div className="hotspots">
           {availableSpots(node, state).map((sp, i) => {
             const active = live.navHover ? live.navHover === sp.id : i === state.nav.cursor;

@@ -1249,3 +1249,43 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .host-hand .reply-card { animation: none; transition: none; }
 }
+
+/* ───────────── L'allée des Tilleuls en 2,5D */
+.cast[hidden] { display: none; }
+.world { position: absolute; inset: 0; }
+.world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.world-label {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -100%);
+  padding: 0.6cqw 0.9cqw;
+  background: #f2e9d6;
+  color: #15100f;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: max(11px, 1.05cqw);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0.3cqw 0.3cqw 0 rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.world-label::after { content: ' · Action'; color: #7a2433; }
+.world-label[hidden] { display: none; }
+/* le portrait de la personne qui parle, sur papier, à côté du texte */
+.speaker-card {
+  position: absolute;
+  z-index: 2;
+  left: 3.2%;
+  bottom: 8%;
+  width: 14cqw;
+  aspect-ratio: 400 / 560;
+  background: linear-gradient(#e9e0cc, #d8ccb4);
+  border: 0.45cqw solid #f2e9d6;
+  box-shadow: 0.5cqw 0.5cqw 0 rgba(0, 0, 0, 0.6);
+  transform: rotate(-1.5deg);
+  overflow: hidden;
+  animation: rise 0.35s ease both;
+}
+.speaker-card .portrait-svg { display: block; width: 100%; height: 100%; }
+.stage:has(.speaker-card) .dialogue { left: 19%; }

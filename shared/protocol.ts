@@ -10,6 +10,8 @@ export type Fx =
   | { kind: 'nav-hover'; spot: string | null }
   | { kind: 'viewfinder'; x: number; y: number; zoom: number; focus: number }
   | { kind: 'pulse' }
+  | { kind: 'pad'; x: number; z: number }
+  | { kind: 'nav-goto'; spot: string }
   | { kind: 'choice-aim'; option: string | null }
   | { kind: 'choice-lift'; value: number }
   | { kind: 'mirror-wipe'; value: number }

@@ -250,6 +250,24 @@ test('le réveil : seuls les battements assez espacés comptent, puis le miroir'
   assert.notEqual(step(s, { type: 'mirror-done' }).nodeId, m.id);
 });
 
+test('exploration en 2,5D : l’écran signale le lieu proche, le téléphone le choisit', () => {
+  const s = advanceTo('explore');
+  const n = currentNode(story, s);
+  if (n.type !== 'explore') return;
+  const sp = availableSpots(n, s)[0];
+  const pres = applyInput(story, s, { type: 'nav-near', spot: sp.id }, s.enteredAt + 1000)!;
+  assert.equal(pres.nav.near, sp.id);
+  // même lieu : rien ne change, pas de diffusion inutile
+  assert.equal(applyInput(story, pres, { type: 'nav-near', spot: sp.id }, s.enteredAt + 1200), null);
+  // lieu inconnu : refusé
+  assert.equal(applyInput(story, s, { type: 'nav-near', spot: 'nulle-part' }, s.enteredAt + 1000), null);
+  const loin = applyInput(story, pres, { type: 'nav-near', spot: null }, s.enteredAt + 1500)!;
+  assert.equal(loin.nav.near, undefined);
+  const choisi = applyInput(story, pres, { type: 'nav-select', spot: sp.id }, s.enteredAt + 2000)!;
+  assert.notEqual(choisi.nodeId, n.id);
+  assert.equal(choisi.nav.near, undefined);
+});
+
 test('le retour au menu principal remet la partie à zéro et garde les réglages', () => {
   let s = initialState(story, T0, { extendedTime: true });
   s = applyInput(story, s, { type: 'start' }, T0)!;

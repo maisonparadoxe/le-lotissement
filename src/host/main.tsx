@@ -105,6 +105,10 @@ function App() {
             ? { ...l, navHover: fx.spot }
             : fx.kind === 'viewfinder'
               ? { ...l, vf: { x: fx.x, y: fx.y, zoom: fx.zoom, focus: fx.focus } }
+              : fx.kind === 'pad'
+                ? { ...l, pad: { x: Math.max(-1, Math.min(1, Number(fx.x) || 0)), z: Math.max(-1, Math.min(1, Number(fx.z) || 0)) } }
+                : fx.kind === 'nav-goto'
+                  ? { ...l, aller: typeof fx.spot === 'string' ? { spot: fx.spot, n: (l.aller?.n ?? 0) + 1 } : l.aller }
               : fx.kind === 'choice-aim'
                 ? { ...l, choiceAim: typeof fx.option === 'string' ? fx.option : null, choiceLift: 0 }
                 : fx.kind === 'choice-lift'
@@ -192,7 +196,7 @@ function App() {
     <div className={`host ${solo ? 'with-solo' : ''}`} onPointerDown={unlockAudio}>
       <div className="frame">
         {state && state.started ? (
-          <Stage story={story} state={state} live={live} serverOffset={offset} textSpeed={textSpeed} />
+          <Stage story={story} state={state} live={live} serverOffset={offset} textSpeed={textSpeed} send={send} />
         ) : (
           <ClockMenu
             initial="nouvelle"

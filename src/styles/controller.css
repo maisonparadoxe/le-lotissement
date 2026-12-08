@@ -1568,3 +1568,130 @@
     transition: none;
   }
 }
+
+/* ───────────── Manette (exploration en 2,5D), tenue à l'horizontale */
+.mode-navigation:has(.m-pad) .ctrl-body { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); overflow: hidden; }
+.m-pad {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'croix centre boutons';
+  align-items: center;
+  gap: 12px;
+  touch-action: none;
+}
+.m-pad.portrait {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'tourner tourner' 'centre centre' 'croix boutons';
+}
+.pad-tourner {
+  grid-area: tourner;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(243, 237, 226, 0.35);
+  border-radius: 12px;
+  font-size: 14px;
+  color: #d9cfbf;
+}
+.pad-tel {
+  width: 16px;
+  height: 26px;
+  flex: none;
+  border: 2px solid var(--ivoire);
+  border-radius: 4px;
+  animation: pad-tourne 1.8s ease-in-out infinite;
+}
+@keyframes pad-tourne { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+.pad-croix {
+  grid-area: croix;
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 237, 226, 0.08), rgba(243, 237, 226, 0.02) 70%);
+  box-shadow: inset 0 0 0 1px rgba(243, 237, 226, 0.15);
+  touch-action: none;
+}
+.pad-bras { position: absolute; left: 50%; top: 50%; background: #2c2427; box-shadow: inset 0 0 0 1px rgba(243, 237, 226, 0.2), 0 4px 10px rgba(0, 0, 0, 0.5); border-radius: 10px; }
+.pad-bras.h { width: 140px; height: 48px; transform: translate(-50%, -50%); }
+.pad-bras.v { width: 48px; height: 140px; transform: translate(-50%, -50%); }
+.pad-fleche { position: absolute; font-size: 12px; color: var(--gris-bleu-2); transform: translate(-50%, -50%); pointer-events: none; }
+.pad-fleche.haut { left: 50%; top: 22px; }
+.pad-fleche.bas { left: 50%; top: calc(100% - 22px); }
+.pad-fleche.gauche { left: 22px; top: 50%; }
+.pad-fleche.droite { left: calc(100% - 22px); top: 50%; }
+.pad-pouce {
+  position: absolute;
+  left: calc(50% - 26px);
+  top: calc(50% - 26px);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3ede2, #c9bda8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.pad-centre { grid-area: centre; text-align: center; min-width: 0; }
+.pad-lieu { margin: 0 0 6px; font-family: var(--serif); font-size: 22px; line-height: 1.1; }
+.pad-aide { margin: 0; font-size: 12px; color: #b9ae9c; }
+
+.pad-boutons { grid-area: boutons; display: grid; gap: 12px; justify-items: center; }
+.ctrl .pad-action {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 10px;
+  text-align: center;
+  background: #2c2427;
+  color: #8b8076;
+  box-shadow: inset 0 0 0 2px rgba(243, 237, 226, 0.12), 0 6px 14px rgba(0, 0, 0, 0.5);
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+.ctrl .pad-action small { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+.ctrl .pad-action span { font-family: var(--serif); font-size: 15px; line-height: 1.15; }
+.ctrl .pad-action.pret { background: var(--bordeaux-2); color: var(--ivoire); animation: pad-pret 1.6s ease-in-out infinite; }
+.ctrl .pad-action:active { transform: scale(0.95); }
+@keyframes pad-pret { 50% { box-shadow: inset 0 0 0 2px rgba(243, 237, 226, 0.5), 0 0 0 8px rgba(122, 36, 51, 0.25); } }
+.ctrl .pad-rond {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 0;
+  background: #2c2427;
+  box-shadow: inset 0 0 0 1px rgba(243, 237, 226, 0.2), 0 4px 10px rgba(0, 0, 0, 0.5);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.pad-lieux {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-content: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(26, 20, 22, 0.94);
+  border-radius: 14px;
+}
+.ctrl .pad-lieux button { padding: 12px 16px; border: 1px solid rgba(243, 237, 226, 0.3); border-radius: 10px; background: rgba(243, 237, 226, 0.06); font-family: var(--serif); font-size: 18px; }
+.ctrl .pad-lieux .pad-fermer { font-family: var(--sans); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; border-style: dashed; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .mode-navigation:has(.m-pad) .ctrl-top { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad-tel, .ctrl .pad-action.pret { animation: none; }
+}

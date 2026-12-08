@@ -57,7 +57,8 @@ export interface GameState {
   sms: Record<string, { contact: string; messages: SmsEntry[] }>;
   /** Interface du téléphone de l'héroïne, reflétée sur l'écran principal. */
   phone: { opened: boolean; photo?: string };
-  nav: { cursor: number };
+  /** Exploration : point visé ; en 2,5D, lieu près duquel se tient l'héroïne. */
+  nav: { cursor: number; near?: string };
   keypad: { attempts: number; error: boolean };
   qte?: { startedAt: number; deadline: number };
   /** Échange de séduction en cours : tour, tension (0-100), terminé ?, dernier envoi. */
@@ -76,6 +77,7 @@ export type Input =
   | { type: 'choose'; option: string }
   | { type: 'nav-move'; dir: -1 | 1 }
   | { type: 'nav-select'; spot?: string }
+  | { type: 'nav-near'; spot: string | null }
   | { type: 'sms-open' }
   | { type: 'photo'; photo: string | null }
   | { type: 'sms-reply'; reply: string }
@@ -227,7 +229,7 @@ function enterNode(story: Story, s: GameState, id: string, now: number): void {
     }
     s.nodeId = id;
     s.enteredAt = now;
-    s.nav.cursor = 0;
+    s.nav = { cursor: 0 };
     s.keypad = { attempts: 0, error: false };
     s.qte = undefined;
     s.flirt = undefined;
@@ -313,6 +315,14 @@ export function applyInput(story: Story, prev: GameState, input: Input, now: num
       const spots = availableSpots(node, s);
       if (input.type === 'nav-move') {
         s.nav.cursor = (s.nav.cursor + input.dir + spots.length) % spots.length;
+        return s;
+      }
+      if (input.type === 'nav-near') {
+        // Envoyé par l'écran quand l'héroïne s'approche d'un lieu ou s'en éloigne.
+        const near = input.spot && spots.some((sp) => sp.id === input.spot) ? input.spot : undefined;
+        if (input.spot && !near) return null;
+        if (near === prev.nav.near) return null;
+        s.nav.near = near;
         return s;
       }
       if (input.type !== 'nav-select') return null;

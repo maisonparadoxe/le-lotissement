@@ -156,7 +156,13 @@ function ModeView({
       return node.type === 'choice' ? <ChoiceHand key={node.id} node={node} state={state} send={send} sendFx={sendFx} /> : null;
 
     case 'navigation':
-      return node.type === 'explore' ? <Navigation node={node} state={state} tap={tap} sendFx={sendFx} /> : null;
+      if (node.type !== 'explore') return null;
+      // Dans l'allée en 2,5D, le téléphone devient une manette ; ailleurs, la liste des lieux.
+      return node.stage.decor === 'allee' ? (
+        <Gamepad node={node} state={state} tap={tap} sendFx={sendFx} />
+      ) : (
+        <Navigation node={node} state={state} tap={tap} sendFx={sendFx} />
+      );
 
     case 'telephone':
       return node.type === 'sms' ? <HeroinePhone node={node} state={state} story={story} tap={tap} send={send} /> : null;
@@ -201,6 +207,138 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       <span className="toggle-track" />
       <span>{label}</span>
     </label>
+  );
+}
+
+// ───────────────────────────── Manette (déplacements libres, à l'horizontale)
+const PAD_RAYON = 56; // px : course maximale du pouce sur la croix
+
+function Gamepad({
+  node,
+  state,
+  tap,
+  sendFx,
+}: {
+  node: Extract<ReturnType<typeof currentNode>, { type: 'explore' }>;
+  state: GameState;
+  tap: (i: Input) => void;
+  sendFx: (fx: Fx) => void;
+}) {
+  const spots = availableSpots(node, state);
+  const near = spots.find((sp) => sp.id === state.nav.near);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const [lieux, setLieux] = useState(false);
+  const centre = useRef<{ x: number; y: number } | null>(null);
+  const dernier = useRef({ x: 0, z: 0, t: 0 });
+  const [paysage, setPaysage] = useState(() => matchMedia('(orientation: landscape)').matches);
+
+  useEffect(() => {
+    const mq = matchMedia('(orientation: landscape)');
+    const f = () => setPaysage(mq.matches);
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, []);
+  // le téléphone vibre quand l'héroïne arrive près d'un lieu
+  useEffect(() => {
+    if (near) cue('tap');
+  }, [near?.id]);
+  useEffect(() => () => sendFx({ kind: 'pad', x: 0, z: 0 }), [sendFx]);
+
+  const envoyer = (x: number, z: number, force = false) => {
+    const d = dernier.current;
+    const t = performance.now();
+    if (!force && t - d.t < 70 && Math.abs(x - d.x) + Math.abs(z - d.z) < 0.25) return;
+    dernier.current = { x, z, t };
+    sendFx({ kind: 'pad', x, z });
+  };
+  const bouger = (e: React.PointerEvent) => {
+    const c = centre.current;
+    if (!c) return;
+    let dx = e.clientX - c.x;
+    let dy = e.clientY - c.y;
+    const n = Math.hypot(dx, dy);
+    if (n > PAD_RAYON) {
+      dx = (dx / n) * PAD_RAYON;
+      dy = (dy / n) * PAD_RAYON;
+    }
+    setKnob({ x: dx, y: dy });
+    // petite zone morte au centre, puis vitesse proportionnelle
+    const k = n < 10 ? 0 : 1 / PAD_RAYON;
+    envoyer(Math.round(dx * k * 100) / 100, Math.round(dy * k * 100) / 100);
+  };
+  const lacher = () => {
+    centre.current = null;
+    setKnob({ x: 0, y: 0 });
+    envoyer(0, 0, true);
+  };
+
+  return (
+    <div className={`m-pad ${paysage ? 'paysage' : 'portrait'}`}>
+      {!paysage && (
+        <div className="pad-tourner" aria-live="polite">
+          <span className="pad-tel" aria-hidden="true" />
+          Tournez votre téléphone pour le tenir comme une manette
+        </div>
+      )}
+      <div
+        className="pad-croix"
+        role="application"
+        aria-label="Croix directionnelle : glissez le pouce pour marcher"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const r = e.currentTarget.getBoundingClientRect();
+          centre.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          bouger(e);
+        }}
+        onPointerMove={bouger}
+        onPointerUp={lacher}
+        onPointerCancel={lacher}
+      >
+        <span className="pad-bras h" />
+        <span className="pad-bras v" />
+        <span className="pad-fleche haut">▲</span>
+        <span className="pad-fleche bas">▼</span>
+        <span className="pad-fleche gauche">◀</span>
+        <span className="pad-fleche droite">▶</span>
+        <span className="pad-pouce" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+      </div>
+
+      <div className="pad-centre">
+        <p className="pad-lieu">{node.prompt}</p>
+        <p className="pad-aide">{near ? 'Appuyez sur Action' : 'Approchez-vous de quelqu’un ou de quelque chose'}</p>
+      </div>
+
+      <div className="pad-boutons">
+        <button className={`pad-action ${near ? 'pret' : ''}`} disabled={!near} onClick={() => near && tap({ type: 'nav-select', spot: near.id })}>
+          <small>Action</small>
+          <span>{near ? near.label : '—'}</span>
+        </button>
+        <button className="pad-rond" onClick={() => setLieux((v) => !v)} aria-expanded={lieux}>
+          Lieux
+        </button>
+      </div>
+
+      {lieux && (
+        <div className="pad-lieux" role="dialog" aria-label="Aller à un lieu">
+          {spots.map((sp) => (
+            <button
+              key={sp.id}
+              onClick={() => {
+                setLieux(false);
+                cue('tap');
+                sendFx({ kind: 'nav-goto', spot: sp.id });
+              }}
+            >
+              {sp.label}
+              {state.visited.includes(`${node.id}:${sp.id}`) && !sp.exit && <small> · vu</small>}
+            </button>
+          ))}
+          <button className="pad-fermer" onClick={() => setLieux(false)}>
+            Fermer
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
